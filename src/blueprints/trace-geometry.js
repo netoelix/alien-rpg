@@ -53,15 +53,17 @@ export function traceGeometry(element) {
     });
   const total = normals.reduce((sum, n) => sum + n.length, 0),
     spacing = Math.max(
-      ['talus', 'cliff', 'canyon'].includes(element.traceType)
-        ? Math.max(0.35, element.width * 0.28)
-        : element.traceType === 'rail'
-          ? (element.width * 0.64) / 0.9
-          : element.traceType === 'gratedChannel'
-            ? 0.16
-            : element.traceType === 'hazardLine'
-              ? 0.4
-              : 0.6,
+      ['belt', 'rollerBelt', 'coveredBelt'].includes(element.traceType)
+        ? element.repeatSpacing || 0.6
+        : ['talus', 'cliff', 'canyon'].includes(element.traceType)
+          ? Math.max(0.35, element.width * 0.28)
+          : element.traceType === 'rail'
+            ? (element.width * 0.64) / 0.9
+            : element.traceType === 'gratedChannel'
+              ? 0.16
+              : element.traceType === 'hazardLine'
+                ? 0.4
+                : 0.6,
       total / 600,
     ),
     marks = [];
@@ -75,7 +77,9 @@ export function traceGeometry(element) {
         element.traceType === 'rail' ? (element.width * 0.92) / 0.9 : element.width / 2;
       const side = element.side === -1 ? -1 : 1;
       marks.push(
-        ['rail', 'channel', 'gratedChannel'].includes(element.traceType)
+        ['rail', 'channel', 'gratedChannel', 'belt', 'rollerBelt', 'coveredBelt'].includes(
+          element.traceType,
+        )
           ? {
               a: { x: p.x - n.x * extent, y: p.y - n.y * extent },
               b: { x: p.x + n.x * extent, y: p.y + n.y * extent },
@@ -93,3 +97,4 @@ export function traceGeometry(element) {
     marks,
   };
 }
+

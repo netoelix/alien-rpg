@@ -4,6 +4,7 @@ import { wallRuns, corridorCorners, openingGeometry } from '../wall-geometry.js'
 import { isWindow } from '../opening-types.js';
 import { joinedBoundaryPieces, floorContours } from './union.js';
 import { centerWallBarriers } from './wall-center.js';
+import { fenceBarriers } from '../fence-geometry.js';
 
 const EPS = 1e-8;
 const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -135,9 +136,14 @@ export function buildFoundryBarriers(
         barrier.doorGroup = opening.id;
   }
   return {
-    barriers:
-      wallPlacement === 'edge' ? barriers : centerWallBarriers(barriers, owners, pixelsPerMeter),
+    barriers: [
+      ...(wallPlacement === 'edge'
+        ? barriers
+        : centerWallBarriers(barriers, owners, pixelsPerMeter)),
+      ...fenceBarriers(elements, pixelsPerMeter),
+    ],
     ready: !warnings.length,
     warnings,
   };
 }
+

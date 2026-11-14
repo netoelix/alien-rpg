@@ -9,6 +9,10 @@ export const pathChoices = [
   ['cable', 'Fiação'],
   ['cableTray', 'Eletrocalha'],
   ['rail', 'Trilhos'],
+  ['fence', 'Cerca de curral'],
+  ['belt', 'Esteira transportadora'],
+  ['rollerBelt', 'Transportador de roletes'],
+  ['coveredBelt', 'Esteira coberta'],
   ['channel', 'Canaleta'],
   ['gratedChannel', 'Canaleta gradeada'],
   ['hazardLine', 'Faixa de segurança'],
@@ -31,6 +35,10 @@ export function pathPreset(value) {
     cable: 0.25,
     cableTray: 0.5,
     rail: 0.9,
+    fence: 0.25,
+    belt: 1.2,
+    rollerBelt: 1.2,
+    coveredBelt: 1.2,
     channel: 0.4,
     gratedChannel: 0.4,
     hazardLine: 0.3,
@@ -44,6 +52,7 @@ export function pathPreset(value) {
   return {
     tool: ['corridor', 'vent'].includes(value) ? value : 'trace',
     width: widths[value],
-    style: { traceType: value, rounded: true, side: 1 },
+    style: { traceType: value, rounded: value !== 'fence', side: 1 },
   };
 }
+

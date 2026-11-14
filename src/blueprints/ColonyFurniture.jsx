@@ -44,7 +44,12 @@ export function ColonyFurniture({
           stroke="none"
         />
         {shapes.flatMap(({ tag, ...props }, i) => {
-          const parts = tag === 'path' ? props.d.match(/M[^M]*/g) || [props.d] : [null];
+          const parts =
+            tag === 'path'
+              ? props.fillRule === 'evenodd'
+                ? [props.d]
+                : props.d.match(/M[^M]*/g) || [props.d]
+              : [null];
           return parts.map((d, j) =>
             createElement(tag, {
               ...props,
@@ -58,3 +63,4 @@ export function ColonyFurniture({
     </svg>
   );
 }
+

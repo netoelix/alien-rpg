@@ -1,3 +1,14 @@
+import { colonyStudies, colonyRoofAccessories } from './colony-studies.js';
+import { natureAssets } from './nature-assets.js';
+import { mineEntrances } from './mine-entrances.js';
+import { colonyNeighborhood } from './colony-neighborhood.js';
+import { chapelAssets } from './chapel-assets.js';
+import { churchExteriorAssets, musicAssets } from './church-music-assets.js';
+import {
+  colonyOptionalRoofs,
+  colonyCommerceModules,
+  colonyDistinctBuildings,
+} from './colony-modular.js';
 import { outpostMachinery } from './outpost-machinery.js';
 import { outpostClinic } from './outpost-clinic.js';
 import { outpostHospitality } from './outpost-hospitality.js';
@@ -20,6 +31,17 @@ import { utilityAssets } from './utility-assets.js';
 import { settlementAssets } from './settlement-assets.js';
 import { revisedAssets, expandedAssets } from './revised-assets.js';
 export const colonyAssets = {
+  ...natureAssets,
+  ...mineEntrances,
+  ...churchExteriorAssets,
+  ...musicAssets,
+  ...chapelAssets,
+  ...colonyOptionalRoofs,
+  ...colonyCommerceModules,
+  ...colonyDistinctBuildings,
+  ...colonyNeighborhood,
+  ...colonyStudies,
+  ...colonyRoofAccessories,
   ...outpostMachinery,
   ...outpostClinic,
   ...outpostHospitality,
@@ -4125,3 +4147,4 @@ export const colonyAssets = {
   ...revisedAssets,
   ...expandedAssets,
 };
+

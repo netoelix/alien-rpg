@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { activeFloor, floorList, switchFloor } from './floors.js';
 import { addConnections, connectionSize, floorElements } from './connections.js';
 import { shapeTransform } from './orientation.js';
+import { connectionTypes } from './connection-types.js';
 
 export function DeckReference({ project, floorId, opacity }) {
   if (!floorId || floorId === activeFloor(project)) return null;
@@ -119,7 +120,7 @@ export function DeckConnections({
       </details>
       <details className="blueprint-deck-options">
         <summary>
-          Escadas e elevadores <small>{stops.size} conexão(ões) neste andar</small>
+          Acessos entre pavimentos <small>{stops.size} conexão(ões) neste andar</small>
         </summary>
         <div className="deck-connection-layout">
           <section className="deck-create">
@@ -147,8 +148,25 @@ export function DeckConnections({
                 Elevador industrial
               </button>
             </div>
+            <details>
+              <summary>Acessos de mina</summary>
+              <div className="deck-type-picker" role="group" aria-label="Acesso de mina">
+                {Object.entries(connectionTypes)
+                  .filter(([id]) => id.startsWith('mine'))
+                  .map(([id, entry]) => (
+                    <button
+                      key={id}
+                      aria-pressed={type === id}
+                      disabled={disabled || placing}
+                      onClick={() => setType(id)}
+                    >
+                      {entry.name}
+                    </button>
+                  ))}
+              </div>
+            </details>
             <fieldset disabled={disabled || placing} className="deck-destinations">
-              <legend>{type === 'stairs' ? 'Conectar ao pavimento' : 'Paradas do elevador'}</legend>
+              <legend>Pavimentos de destino</legend>
               <small>Origem: {floors.find((floor) => floor.id === current)?.name}</small>
               {!others.length && <p>Crie outro pavimento para conectar.</p>}
               {others.map((floor) => (
@@ -237,13 +255,7 @@ export function DeckConnections({
               return (
                 <article className="deck-link-card" key={id}>
                   <header>
-                    <strong>
-                      {asset?.asset === 'freightLift'
-                        ? 'Elevador industrial'
-                        : asset?.asset === 'elevator'
-                          ? 'Elevador'
-                          : 'Escada'}
-                    </strong>
+                    <strong>{connectionTypes[asset?.asset]?.name || 'Acesso'}</strong>
                     <small>
                       X {asset?.x} · Y {asset?.y}
                     </small>
@@ -287,3 +299,4 @@ export function DeckConnections({
     </EditorPopup>
   );
 }
+

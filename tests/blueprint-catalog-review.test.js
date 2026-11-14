@@ -2,18 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newProject, parseProject } from '../src/blueprints/model.js';
 import { revisedAssets, expandedAssets } from '../src/blueprints/revised-assets.js';
+import { chapelAssets } from '../src/blueprints/chapel-assets.js';
+import { musicAssets, churchExteriorAssets } from '../src/blueprints/church-music-assets.js';
 import { legacyAssets } from '../src/blueprints/legacy-assets.js';
 import { furniture } from '../src/blueprints/furniture.js';
 import { assetCategories } from '../src/blueprints/asset-categories.js';
 import { catalogGroups } from '../src/blueprints/catalog-groups.js';
 import { createModule, placeModule } from '../src/blueprints/modules.js';
 test('reviewed catalog preserves old-map dimensions and every new piece saves and reuses', () => {
-  for (const [asset, v] of Object.entries({ ...revisedAssets, ...expandedAssets })) {
+  for (const [asset, v] of Object.entries({
+    ...revisedAssets,
+    ...expandedAssets,
+    ...chapelAssets,
+    ...musicAssets,
+    ...churchExteriorAssets,
+  })) {
+    const base = {
+      ...newProject(),
+      width: 200,
+      height: 200,
+      mode: asset.startsWith('colony') ? 'colony' : 'construction',
+    };
     const e = { id: asset, kind: 'asset', asset, x: 3, y: 3, w: v.w, h: v.h, rotation: 0 };
-    const p = parseProject(JSON.stringify({ ...newProject(), elements: [e] }));
+    const p = parseProject(JSON.stringify({ ...base, elements: [e] }));
     assert.deepEqual(p.elements[0], e);
     const m = createModule(p, [asset], v.name);
-    assert.equal(placeModule(newProject(), m, 20, 20).project.elements[0].asset, asset);
+    assert.equal(placeModule(base, m, 20, 20).project.elements[0].asset, asset);
   }
   for (const [asset, replacement] of Object.entries(legacyAssets)) {
     assert.ok(furniture[replacement]);
@@ -103,3 +117,4 @@ test('drawn floor stripes save and copy without becoming solid surfaces', async 
     await server.close();
   }
 });
+

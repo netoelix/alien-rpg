@@ -1,10 +1,12 @@
 import { validVentLink } from './vent-links.js';
 import { uid } from './ids.js';
+import { connectionTypes } from './connection-types.js';
 import { activeFloor, floorList, floorElements } from './floor-store.js';
 export { floorElements } from './floor-store.js';
 
 export function connectionSize(type) {
-  return type === 'freightLift' ? { w: 3, h: 3.2 } : { w: 2, h: 2 };
+  const { w, h } = connectionTypes[type] || connectionTypes.stairs;
+  return { w, h };
 }
 export function validEndpoint(project, endpoint) {
   return (
@@ -13,7 +15,7 @@ export function validEndpoint(project, endpoint) {
       (element) =>
         element.id === endpoint.elementId &&
         element.kind === 'asset' &&
-        ['stairs', 'elevator', 'freightLift'].includes(element.asset),
+        Object.hasOwn(connectionTypes, element.asset),
     )
   );
 }
@@ -35,7 +37,7 @@ export function addConnections(project, targetIds, type, x, y) {
   const ids = [...new Set(targetIds)];
   const current = activeFloor(project);
   if (
-    !['stairs', 'elevator', 'freightLift'].includes(type) ||
+    !Object.hasOwn(connectionTypes, type) ||
     !ids.length ||
     (type === 'stairs' && ids.length !== 1) ||
     ids.some((id) => id === current || !floorList(project).some((floor) => floor.id === id))
@@ -81,3 +83,4 @@ export function addConnections(project, targetIds, type, x, y) {
     connections: [...(project.connections || []), ...links],
   };
 }
+

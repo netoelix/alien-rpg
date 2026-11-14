@@ -7,7 +7,7 @@ import { resizeElement, assetFits } from '../src/blueprints/resize.js';
 const asset = {
   id: 'building',
   kind: 'asset',
-  asset: 'colonyHabitat',
+  asset: 'colonyFrontierHabitat',
   x: -10,
   y: 35,
   w: 28,
@@ -94,3 +94,4 @@ test('utility traces and new exterior objects save and reopen in both modes', ()
       );
   }
 });
+

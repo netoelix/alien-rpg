@@ -10,8 +10,8 @@ export function FloorFinish({ element, ink = 'currentColor' }) {
       <defs>
         <pattern
           id={id}
-          width={finish.type === 'dance' ? size * 2 : size}
-          height={['plates', 'dance'].includes(finish.type) ? size * 2 : size}
+          width={['dance', 'alternatingGrate'].includes(finish.type) ? size * 2 : size}
+          height={['plates', 'dance', 'alternatingGrate'].includes(finish.type) ? size * 2 : size}
           patternUnits="userSpaceOnUse"
         >
           <g fill="none" stroke={ink} strokeWidth={Math.min(0.025, size * 0.04)}>
@@ -51,6 +51,35 @@ export function FloorFinish({ element, ink = 'currentColor' }) {
                 />
               </>
             )}
+            {finish.type === 'alternatingGrate' && (
+              <g transform={`scale(${size})`} strokeWidth=".018">
+                {[
+                  [0, 0],
+                  [1, 0],
+                  [0, 1],
+                  [1, 1],
+                ].map(([x, y]) => (
+                  <g
+                    key={x + ',' + y}
+                    transform={`translate(${x} ${y}) rotate(${((x + y) % 2) * 90} .5 .5)`}
+                  >
+                    <rect x=".025" y=".025" width=".95" height=".95" rx=".035" />
+                    {[0.17, 0.3, 0.43, 0.56, 0.69, 0.82].map((y) => (
+                      <rect key={y} x=".13" y={y} width=".74" height=".055" rx=".027" />
+                    ))}
+                    <path d="M.07 .07h.035M.895 .07h.035M.07 .93h.035M.895 .93h.035" />
+                  </g>
+                ))}
+              </g>
+            )}
+            {finish.type === 'squareMesh' && (
+              <g transform={`scale(${size})`} strokeWidth=".018">
+                <path d="M0 1V0H1" strokeWidth=".04" />
+                {[0.2, 0.4, 0.6, 0.8].map((t) => (
+                  <path key={t} d={`M${t} 0V1M0 ${t}H1`} />
+                ))}
+              </g>
+            )}
             {finish.type === 'grating' && (
               <>
                 {[0, 0.25, 0.5, 0.75].map((t) => (
@@ -66,3 +95,4 @@ export function FloorFinish({ element, ink = 'currentColor' }) {
     </g>
   );
 }
+

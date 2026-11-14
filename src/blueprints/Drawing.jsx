@@ -6,6 +6,9 @@ import { isCirculation } from './circulation.js';
 import { VentDestinationLabels } from './VentDestinationLabels.jsx';
 import { FloorRegion } from './FloorRegion.jsx';
 import { Trace } from './Trace.jsx';
+import { mineCutouts } from './mine-cutouts.js';
+import { RockWall } from './RockWall.jsx';
+import { fenceGeometry } from './fence-geometry.js';
 import { StairDestinationLabels } from './StairDestinationLabels.jsx';
 import { assetOrder } from './asset-order.js';
 import { Shape } from './FloorShape.jsx';
@@ -57,6 +60,8 @@ export const Drawing = memo(function Drawing({
     [project.elements, preview],
   );
   const visible = (id) => project.layers.find((l) => l.id === id)?.visible;
+  const reliefCutouts = useMemo(() => mineCutouts(elements), [elements]);
+  const fences = useMemo(() => fenceGeometry(elements), [elements]);
   const opacity = (id) => project.layers.find((l) => l.id === id)?.opacity ?? 1;
   const selectWallElements = useMemo(
     () =>
@@ -348,7 +353,12 @@ export const Drawing = memo(function Drawing({
                     .filter((e) => e.kind === 'trace' && !isCirculation(e))
                     .map((e) => (
                       <g key={e.id} data-object={e.id}>
-                        <Trace element={e} floor={palette.floor} />
+                        <Trace
+                          element={e}
+                          floor={palette.floor}
+                          cutouts={reliefCutouts}
+                          fences={fences}
+                        />
                       </g>
                     ))}
                 </g>
@@ -429,6 +439,13 @@ export const Drawing = memo(function Drawing({
                                       strokeWidth={element.kind === 'partition' ? 0.14 : 0.28}
                                     />
                                   </>
+                                )}
+                                {run.type === 'rock' && (
+                                  <RockWall
+                                    run={run}
+                                    partition={element.kind === 'partition'}
+                                    floor={palette.floor}
+                                  />
                                 )}
                                 {run.type === 'glass' && (
                                   <path
@@ -738,3 +755,4 @@ export const Drawing = memo(function Drawing({
     </>
   );
 });
+

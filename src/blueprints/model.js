@@ -22,6 +22,7 @@ export const wallTypes = {
   internal: 'Divisória interna',
   structural: 'Parede estrutural',
   hull: 'Casco externo',
+  rock: 'Rocha escavada',
   glass: 'Vidro',
   open: 'Abertura livre',
 };
@@ -1035,12 +1036,21 @@ function normalizeProjectData(raw) {
             'path',
             'sidewalk',
             'road',
+            'fence',
+            'belt',
+            'rollerBelt',
+            'coveredBelt',
           ].includes(e.traceType) ||
           (e.rounded !== undefined && typeof e.rounded !== 'boolean') ||
           (e.side !== undefined && ![1, -1].includes(e.side))
         )
           throw new Error('Traçado decorativo inválido.');
         base.traceType = e.traceType;
+        if (
+          ['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(e.traceType) &&
+          e.repeatSpacing !== undefined
+        )
+          base.repeatSpacing = number(e.repeatSpacing, 0.25, 10);
         if (['hazardLine', 'walkwayLine'].includes(e.traceType) && e.signageColor !== undefined)
           base.signageColor = e.signageColor === 'green' ? 'green' : 'amber';
         if (isCirculation(e)) Object.assign(base, normalizeCirculation(e));
@@ -1317,3 +1327,4 @@ export function exampleProject() {
     elements,
   };
 }
+

@@ -1,5 +1,24 @@
 # Decisões de produto — 12/10/2026
 
+## Sequência vigente da Blueprint — 13/11/2026
+
+Este resumo prevalece sobre as pendências históricas abaixo. O usuário decidiu
+concluir os próximos blocos antes de publicar o conjunto, sem publicação intermediária.
+
+1. **Revisão das colônias:** 15 prédios de ciência, saúde, segurança, comércio e infraestrutura
+   redesenhados; reator, armazém e processador antigos retirados por redundância com os
+   modelos aprovados. Coberturas civis livres para acessórios. Plataforma de pouso preservada.
+   Prévia: `/.test-tmp/colony-infrastructure-review.html`.
+2. **Fazendas e hidroponia modulares:** próximo bloco. Pesquisar referências online antes de
+   definir os módulos. Os conjuntos atuais permanecem intactos até essa revisão.
+3. **Terrenos rochosos e vegetação:** aguardar as referências que o usuário enviará antes de
+   iniciar o desenho ou a implementação.
+4. **Publicação conjunta:** somente após concluir essas frentes e a revisão final.
+
+Auditoria, pavimentos/subsolos, conexões de traçados, camadas e integração básica Foundry
+já foram entregues e validados ao longo da conversa. Os registros antigos a seguir são
+histórico de desenvolvimento, não uma lista atualizada de tarefas em aberto.
+
 ## Conquistas e diários implementados — 13/10/2026
 
 Cada concessão registra campanha, jogador e personagem(s) que a receberam. O jogador mantém a conquista entre campanhas; personagens novos não a herdam. Ganhar novamente em outra campanha concede a conquista ao personagem participante e acrescenta uma estrela ao jogador, com máximo de três estrelas. Contar campanhas distintas, sem aumentar estrelas por repetir na mesma campanha. Preservar o histórico mesmo após atingir três estrelas.
@@ -284,3 +303,49 @@ Projetos antigos usam o primeiro andar como térreo. O gerenciador permite redef
 ### Foundry — contrato de exportação iniciado (05/11/2026)
 
 Preparado pacote portátil de pavimentos, escala e vínculos de escadas/elevadores/ventilação, com resolução dos UUIDs para a Suíte MÃE. Três testes passaram. Ainda não é um formato importável: próximos blocos são barreiras físicas, imagens, importador transacional e interface. Detalhes e pendências em integracao-foundry.md. Sem publicação e sem alterações no mundo Foundry.
+
+### Atualização — agricultura modular
+Primeiro conjunto de 12 módulos agrícolas implementado e testado; aguarda avaliação visual. Próximo bloco: terrenos rochosos e vegetação após recebimento das referências. Sem publicação nesta etapa.
+
+### Natureza — 14/11/2026
+Solos procedurais e recortes de solo removidos do roadmap a pedido do usuário. Escopo atual: rochas e vegetação como assets individuais, com composição manual.
+
+
+### Minas — primeiro bloco, 14/11/2026
+Oito assets de entrada/poço/apoio em mine-entrances.js, categoria Mineração e produção industrial, disponíveis nos dois modos. Penhasco, talude e cânion liberados em Construção. Prévia /.test-tmp/mine-entrances-review.html. Cinco testes de catálogo, modos e persistência passaram; build local.
+Próximos blocos aprovados: abertura real no traçado de penhasco; galerias rochosas editáveis e paredes de exportação; conexões funcionais dos acessos com subsolos/Foundry. Os novos assets são apenas visuais nesta etapa; portão não é uma porta funcional. Sem publicação.
+
+### Minas — recorte de relevo, 14/11/2026
+Entradas horizontais (boca rochosa, portal industrial, ferroviário e rampa) agora subtraem segmentos geométricos do relevo na passagem. Rotação, escala, múltiplas entradas e remoção preservam o traçado original. Poços e portões isolados não recortam. Drawing compartilha o recorte com renderização Foundry; prévia /.test-tmp/mine-cut-review.html. Seis testes aprovados, render Foundry inspecionado e build concluída. Corrigido também o filtro visual do TraceControls para relevo em Construção.
+Pendentes: galerias rochosas editáveis, paredes de exportação e conexões funcionais de acessos/subsolos. Sem publicação.
+
+### Minas — galerias e acessos, 14/11/2026
+Rocha escavada adicionada aos tipos de parede: utilizável em polígonos/corredores/divisórias pelas ferramentas existentes. Contorno definido por vértices do usuário; textura de fratura limitada à faixa da parede. Exportação usa limites estruturais e não cada fissura. Prévia /.test-tmp/mine-gallery-review.html.
+Conexões entre pavimentos agora incluem seis acessos de mina em Referências e conexões → Acessos entre pavimentos → Acessos de mina. Criam contrapartes no mesmo ponto; persistem e exportam regiões restritas à passagem/poço, com centro rotacionado. Assets colocados pelo catálogo continuam decorativos; usar o painel para criar vínculos. Não liga dois arquivos de projeto diferentes.
+15 testes de integração/persistência/preparação Foundry/importador e regressão de troca de pavimento aprovados, build concluída. Validação visual local e teste ao vivo no Foundry pendentes do usuário. Sem publicação.
+
+### Catálogo agrícola e avaliação de traçados — 14/11/2026
+Troca de pavimentos validada pelo usuário. Acessos e paredes no Foundry seguem pendentes de teste ao vivo; não tratados como falha.
+Categoria agricultura criada: Fazendas, cultivo e criação, no grupo Exterior e paisagismo. Todos os módulos agrícolas e pecuários, animais, três conjuntos antigos de estufas/hidroponia e canteiro hidropônico disponíveis em Construção e Colônia. Serviços essenciais mantém infraestrutura não agrícola. IDs existentes preservados.
+
+Candidatos a traçado (análise; ainda não implementados):
+- Prioridade 1: esteiras abertas/cobertas e roletes (conveyorStraight, coveredConveyor, rollerConveyor); cerca do curral (colonyCorralRail/Corner); corredor de manejo (colonyCattleRace); linhas de comedouros e bebedouros (colonyPoultryFeed/Drink). Controles: largura, passo de repetição, curvas e terminais; esteiras exigem raio mínimo. Motor, transferência e portão continuam peças individuais.
+- Prioridade 2: barreira modular de concreto, balcões de bar/comércio, marquises (colonyCanopy*), galerias agrícolas (colonyFarmPassage/Elbow/Tee/Cross). Balcões precisam escolher lado de atendimento; marquises/galerias precisam de união dos encontros.
+- Repetição em linha, não deformação contínua: baias, ninhos, escoramentos de mina. Respeitar módulo físico e cantos.
+- Manter como assets: animais, rochas, plantas, máquinas, tanques, silos, eclusas, terminais, portões e cabeceiras de estufa. Estufas e galpões permanecem modulares; curvas livres deformariam a arquitetura. Telado de aviário é uma superfície, não apenas cerca; separar perímetro de cobertura se houver ferramenta futura.
+- Trilhos, tubos, cabos e eletrocalhas já têm traçados; ampliar estilos quando necessário em vez de duplicar ferramentas.
+Cinco testes passaram; disponibilidade agrícola nos dois modos conferida e build concluída. Sem publicação e sem novos traçados nesta etapa.
+
+### Traçados industriais e cercas — 14/11/2026
+Primeiro bloco implementado: fence, belt, rollerBelt, coveredBelt em Traçados, com espaçamento salvo. Cerca usa postes e travessas; esteiras respeitam largura e curvas do percurso. Gate colonyCorralGate alinhado a segmento reto inteiro recorta esse segmento. Apenas o mais próximo e paralelo aceita o portão; nenhuma viagem criada.
+Foundry: cerca bloqueia movimento, transmite visão/luz/som; portão é porta nativa fechada com as mesmas permissões, substituindo a parede. Esteiras são decorativas. Portão fora do alinhamento, oculto ou maior que o segmento permanece decorativo. A imagem de fundo mantém o desenho estático do asset mesmo quando a porta nativa é aberta no Foundry.
+Testes de geometria, persistência, importador e exportação aprovados; build e render de prévia verificados. Prévia /.test-tmp/industrial-traces-review.html. Sem validação ao vivo no Foundry, sem publicação.
+Próximos candidatos ainda não implementados: manejo, alimentação/água para aves, barreiras, balcões, marquises e galerias. Assets existentes preservados. Não generalizar qualquer asset chamado porta como barreira sem definir sua abertura física.
+
+### Revisão visual dos traçados industriais — 14/11/2026
+- Cerca com postes retangulares e travessas seguindo o asset de curral.
+- Esteiras com guias laterais, roletes arredondados e tampas de inspeção seguindo os assets individuais; detalhes acompanham as curvas.
+- Espaçamentos iniciais ajustados aos modelos da biblioteca, mantendo edição manual.
+- Renderização SVG inspecionada; 4 testes de traçados/portões passaram e build concluída. Validação dentro do Foundry continua pendente. Não publicado.
+
+

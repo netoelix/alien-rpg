@@ -1,7 +1,7 @@
 import { doorPosition, wallSections, wallSegments } from './model.js';
 import { sharedOpeningAnchor } from './shared-walls.js';
 
-export const wallWidths = { internal: 0.2, structural: 0.45, hull: 0.7, glass: 0.2 };
+export const wallWidths = { internal: 0.2, structural: 0.45, hull: 0.7, glass: 0.2, rock: 0.65 };
 const samePoint = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7;
 
 // Unpainted intervals still have the default wall drawn by the floor outline.
@@ -263,3 +263,4 @@ export function wallRuns(element) {
   }
   return [...runs, ...corridorCorners(element)];
 }
+

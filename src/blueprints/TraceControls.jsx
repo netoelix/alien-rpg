@@ -24,13 +24,13 @@ export function TraceControls({ value, onChange, showType = true, colony = false
             ['cable', 'Fiação'],
             ['cableTray', 'Eletrocalha'],
             ['rail', 'Trilhos'],
-            ...(colony
-              ? [
-                  ['talus', 'Talude'],
-                  ['cliff', 'Penhasco'],
-                  ['canyon', 'Cânion'],
-                ]
-              : []),
+            ['fence', 'Cerca de curral'],
+            ['belt', 'Esteira transportadora'],
+            ['rollerBelt', 'Transportador de roletes'],
+            ['coveredBelt', 'Esteira coberta'],
+            ['talus', 'Talude'],
+            ['cliff', 'Penhasco'],
+            ['canyon', 'Cânion'],
             ['ledge', 'Borda de desnível'],
             ['channel', 'Canaleta com tampas'],
             ['gratedChannel', 'Canaleta gradeada'],
@@ -119,12 +119,38 @@ export function TraceControls({ value, onChange, showType = true, colony = false
       )}
 
       <HelpHint label="Como desenhar">
-        <p>
-          Clique para marcar pontos; Enter conclui e Escape cancela. Após selecionar, ajuste os
-          vértices. Caminhos, calçadas e ruas se unem quando se cruzam no mesmo nível. Os traçados
-          decorativos ficam em Equipamentos e não criam paredes.
-        </p>
+        {['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(value.traceType) ? (
+          <p>
+            {value.traceType === 'fence'
+              ? 'No Foundry, bloqueia movimento e permite visão. Alinhe um portão de curral sobre um trecho reto para criar uma porta; ele precisa caber inteiro no trecho.'
+              : 'Esteira decorativa. Use curvas suaves; motores e pontos de transferência permanecem assets separados.'}
+          </p>
+        ) : (
+          <p>
+            Clique para marcar pontos; Enter conclui e Escape cancela. Após selecionar, ajuste os
+            vértices. Caminhos, calçadas e ruas se unem quando se cruzam no mesmo nível. Os traçados
+            decorativos ficam em Equipamentos e não criam paredes.
+          </p>
+        )}
       </HelpHint>
+      {['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(value.traceType) && (
+        <label>
+          {value.traceType === 'fence'
+            ? 'Espaçamento dos postes (m)'
+            : 'Espaçamento dos módulos (m)'}
+          <NumberField
+            min=".25"
+            max="10"
+            step=".25"
+            value={
+              value.repeatSpacing ||
+              { fence: 0.96, belt: 0.3, rollerBelt: 0.25, coveredBelt: 1 }[value.traceType]
+            }
+            onChange={(e) => onChange('repeatSpacing', Number(e.target.value))}
+          />
+        </label>
+      )}
     </fieldset>
   );
 }
+

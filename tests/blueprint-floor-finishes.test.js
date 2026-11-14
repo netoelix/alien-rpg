@@ -12,6 +12,13 @@ const room = {
   h: 10,
   floorFinish: { type: 'plates', size: 1, opacity: 0.2 },
 };
+
+test('retired natural ground finishes reopen as plain floors', () => {
+  for (const type of ['aridGround', 'stonyGround']) {
+    assert.deepEqual(normalizeFloorFinish({type,size:2,opacity:.4,seed:8,spacing:3}),
+      {type:'plain',size:2,opacity:.4});
+  }
+});
 test('floor finish survives saving, moving and module placement without rescaling', () => {
   const p = parseProject(JSON.stringify({ ...newProject(), elements: [room] }));
   assert.deepEqual(p.elements[0].floorFinish, room.floorFinish);
@@ -125,3 +132,14 @@ test('SVG patterns have bounded geometry and distinct IDs for separate areas', a
     await server.close();
   }
 });
+
+test('new industrial floor finishes survive project serialization', () => {
+  for (const type of ['alternatingGrate', 'squareMesh']) {
+    const finish = { type, size: 1.25, opacity: 0.35 };
+    const p = parseProject(
+      JSON.stringify({ ...newProject(), elements: [{ ...room, floorFinish: finish }] }),
+    );
+    assert.deepEqual(p.elements[0].floorFinish, finish);
+  }
+});
+

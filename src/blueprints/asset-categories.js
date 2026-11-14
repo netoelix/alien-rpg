@@ -2,6 +2,8 @@ import { legacyAssets } from './legacy-assets.js';
 import { vehicleAssets } from './vehicle-assets.js';
 import { colonyAssets } from './colony-assets.js';
 export const assetCategories = [
+  { id: 'music', name: 'Instrumentos musicais', items: [] },
+  { id: 'worship', name: 'Igrejas e capelas', items: [] },
   { id: 'infestation', name: 'Infestação alienígena', items: [] },
   { id: 'mining-production', name: 'Mineração e produção industrial', items: [] },
   { id: 'fitness', name: 'Academia e condicionamento', items: [] },
@@ -10,7 +12,8 @@ export const assetCategories = [
   { id: 'settlement', name: 'Indústria e logística', items: [] },
   { id: 'settlement-living', name: 'Habitação e administração', items: [] },
   { id: 'settlement-care', name: 'Ciência, saúde e segurança', items: [] },
-  { id: 'settlement-services', name: 'Cultivo e serviços essenciais', items: [] },
+  { id: 'settlement-services', name: 'Serviços essenciais', items: [] },
+  { id: 'agriculture', name: 'Fazendas, cultivo e criação', items: ['hydroponicBed'] },
   { id: 'floor-technical', name: 'Piso · inspeção e drenagem', items: [] },
   { id: 'bar', name: 'Bares e jogos de salão', items: [] },
   { id: 'casino', name: 'Cassinos', items: [] },
@@ -48,7 +51,6 @@ export const assetCategories = [
       'gardenTree',
       'longPlanter',
       'roundPlanter',
-      'hydroponicBed',
       'gardenRocks',
       'gardenPond',
     ],
@@ -187,3 +189,4 @@ export const assetCategories = [
     ]),
   ].filter((id) => !Object.hasOwn(legacyAssets, id)),
 }));
+

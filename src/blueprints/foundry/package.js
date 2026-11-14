@@ -1,4 +1,5 @@
 import { buildFoundryBarriers } from './barriers.js';
+import { connectionTypes } from '../connection-types.js';
 import { parseProject } from '../model.js';
 import { floorList, floorElements } from '../floor-store.js';
 import { rotatePoint } from '../orientation.js';
@@ -41,16 +42,15 @@ export function buildFoundryPackage(input, { pixelsPerMeter = 100 } = {}) {
       kind = 'vent';
     } else {
       const e = floorElements(project, source.floorId).find((e) => e.id === source.elementId);
-      center = { x: e.x + e.w / 2, y: e.y + e.h / 2 };
+      const [left, top, right, bottom] = connectionTypes[e.asset]?.aperture || [0, 0, 1, 1];
+      center = rotatePoint(e, e.x + (e.w * (left + right)) / 2, e.y + (e.h * (top + bottom)) / 2);
       polygon = [
-        [e.x, e.y],
-        [e.x + e.w, e.y],
-        [e.x + e.w, e.y + e.h],
-        [e.x, e.y + e.h],
+        [e.x + e.w * left, e.y + e.h * top],
+        [e.x + e.w * right, e.y + e.h * top],
+        [e.x + e.w * right, e.y + e.h * bottom],
+        [e.x + e.w * left, e.y + e.h * bottom],
       ].map(([x, y]) => rotatePoint(e, x, y));
-      label =
-        e.name ||
-        { stairs: 'Escada', elevator: 'Elevador', freightLift: 'Elevador de carga' }[e.asset];
+      label = e.name || connectionTypes[e.asset]?.name;
       kind = e.asset;
     }
     if (polygon.some((p) => p.x < 0 || p.y < 0 || p.x > project.width || p.y > project.height))
@@ -220,3 +220,4 @@ export function resolveAccessFlags(bundle, regionUUIDs) {
     },
   }));
 }
+

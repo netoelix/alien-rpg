@@ -6,11 +6,22 @@ import { isCirculation } from './circulation.js';
 import { River } from './River.jsx';
 import { RailTrack } from './RailTrack.jsx';
 import { traceGeometry } from './trace-geometry.js';
+import { IndustrialTrace } from './IndustrialTrace.jsx';
+import { fenceGeometry } from './fence-geometry.js';
 const coords = (points) => points.map((p) => p.x + ',' + p.y).join(' ');
-export function Trace({ element, floor, ink }) {
+export function Trace({ element, floor, ink, cutouts, fences }) {
+  if (['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(element.traceType))
+    return (
+      <IndustrialTrace
+        element={element}
+        floor={floor || '#102c24'}
+        fences={fences || fenceGeometry([element])}
+      />
+    );
   if (['pipe', 'cable', 'cableTray'].includes(element.traceType))
     return <UtilityTrace element={element} floor={floor} />;
-  if (['talus', 'cliff', 'canyon'].includes(element.traceType)) return <Relief element={element} />;
+  if (['talus', 'cliff', 'canyon'].includes(element.traceType))
+    return <Relief element={element} cutouts={cutouts} />;
   const g = traceGeometry(element),
     rail = element.traceType === 'rail',
     channel = ['channel', 'gratedChannel'].includes(element.traceType);
@@ -71,3 +82,4 @@ export function Trace({ element, floor, ink }) {
     </g>
   );
 }
+

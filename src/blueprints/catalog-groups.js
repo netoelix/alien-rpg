@@ -7,7 +7,17 @@ export const catalogGroups = [
   {
     id: 'social',
     name: 'Lazer e hospitalidade',
-    categories: ['fitness', 'restaurant', 'bar', 'casino', 'entertainment', 'quarters', 'decor'],
+    categories: [
+      'fitness',
+      'restaurant',
+      'bar',
+      'casino',
+      'entertainment',
+      'quarters',
+      'decor',
+      'worship',
+      'music',
+    ],
   },
   {
     id: 'commerce',
@@ -25,7 +35,7 @@ export const catalogGroups = [
     categories: ['laboratory', 'medical', 'security', 'detention'],
   },
   { id: 'hive', name: 'Colmeia', categories: ['infestation'] },
-  { id: 'outside', name: 'Exterior e paisagismo', categories: ['garden', 'exterior'] },
+  { id: 'outside', name: 'Exterior e paisagismo', categories: ['garden', 'exterior', 'agriculture'] },
   {
     id: 'vehicles',
     name: 'Veículos',
@@ -37,3 +47,4 @@ export const catalogGroups = [
     categories: ['levels', 'floor-signage', 'floor-technical', 'access'],
   },
 ];
+

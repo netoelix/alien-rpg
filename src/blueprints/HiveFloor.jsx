@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, createElement } from 'react';
+import { resinWall } from './hive-resin.js';
 
 // Distribute growth along the perimeter rather than restarting the motif at each vertex.
 function edgeGrowth(points, size, density) {
@@ -66,35 +67,15 @@ export function HiveFloor({ element, ink, floor }) {
           <polygon points={outline} />
         </clipPath>
         <g id={id + '-root'} fill="none" stroke={ink} strokeLinejoin="round" strokeLinecap="round">
-          <path
-            d="M-.4 .04Q-.2 .04 .04 .23T.56 .53Q.29 .44 .12 .4T-.35 .14Z"
-            fill={ink}
-            fillOpacity=".21"
-            strokeWidth=".012"
-          />
-          <path
-            d="M-.51 .035C-.27 .16-.11 .025 .12 .22S.37 .46 .66 .49Q.32 .51 .07 .28T-.51 .095Z"
-            fill={floor}
-            strokeWidth=".025"
-          />
-          <path
-            d="M-.49 .09C-.26 .21-.13 .1 .1 .3S.33 .59 .60 .65Q.31 .64 .04 .36T-.49 .14Z"
-            fill={floor}
-            strokeWidth=".026"
-          />
-          <path
-            fill={floor}
-            strokeWidth=".034"
-            d="M-.54 -.04C-.43 .21-.18 .12 .01 .31S.17 .69 .56 .92C.26 .84 .14 .63 .01 .46S-.35 .28-.54 .13Z"
-          />
-          <path
-            strokeWidth=".016"
-            d="M-.21 .16l-.01 .055m.06-.047-.012 .054m.066-.035-.02 .055M.11 .44l.051-.032m-.025 .088 .049-.032m.048 .15 .045-.04"
-          />
-          <path
-            strokeWidth=".022"
-            d="M-.13 .25Q.03 .24 .13 .14T.43 .09M.14 .55Q.32 .48 .4 .55T.63 .59M.32 .78Q.3 .92 .45 1.04"
-          />
+          <g transform="translate(-.5 0) scale(.01)">
+            {resinWall.map(({ tag, ...props }, i) =>
+              createElement(tag, {
+                ...props,
+                key: i,
+                fill: props.fill === 'inherit' ? floor : props.fill,
+              }),
+            )}
+          </g>
         </g>
       </defs>
       <g clipPath={'url(#' + id + ')'}>
@@ -106,3 +87,4 @@ export function HiveFloor({ element, ink, floor }) {
     </g>
   );
 }
+
