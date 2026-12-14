@@ -1,3 +1,6 @@
+import { AlignmentControls } from './AlignmentControls.jsx';
+import { ShipModulePanel, ShipPlacementPreview, ShipPortsOverlay } from './ShipModulePanel.jsx';
+import { isShipModule, placeShipModule } from './ship-modules.js';
 import {
   drawsByPoints,
   canFinishDrawing,
@@ -21,7 +24,7 @@ import { HelpHint } from './HelpHint.jsx';
 import { isClosedVent, reopenVent } from './vent-cycle.js';
 import { nearestVentJunction } from './ventilation.js';
 import { NumberField } from './NumberField.jsx';
-import { projectModes, isColony, assetInMode, toolInMode, pathInMode } from './project-mode.js';
+import { projectModes, isColony, isShip, assetInMode, toolInMode, pathInMode } from './project-mode.js';
 import { OptionButtons } from './OptionButtons.jsx';
 import { pathTools, pathChoices, pathPreset } from './path-tools.js';
 import { areaTools, areaElement } from './area-tools.js';
@@ -52,7 +55,7 @@ import { LabelText } from './LabelText.jsx';
 import { ModuleSketch, ModulePlacementPreview } from './ModulePreview.jsx';
 import { ModuleLibrary } from './ModuleLibrary.jsx';
 import { placeModuleGrid, rotateModule } from './modules.js';
-import { arrangements, arrangeEquipment, objectView } from './arrange.js';
+import { arrangeEquipment, objectView } from './arrange.js';
 import { activeFloor, floorList } from './floors.js';
 import { ObjectsPanel } from './ObjectsPanel.jsx';
 import { objectEditable } from './objects.js';
@@ -188,7 +191,7 @@ export default function BlueprintEditor() {
   const [dimensionStyle, setDimensionStyle] = useState({ mode: 'direct', offset: 0 });
   const [labelStyle, setLabelStyle] = useState({ size: 1, align: 'start', bold: false });
   const [selectionAngle, setSelectionAngle] = useState(15);
-  const [arrangement, setArrangement] = useState('left');
+
   const [rotationPivot, setRotationPivot] = useState(null);
   const mode = project.mode;
   const matchingAssets = useMemo(() => {
@@ -485,7 +488,9 @@ export default function BlueprintEditor() {
     }
     if (modulePlacement) {
       try {
-        const result = placeModuleGrid(project, modulePlacement, p.x, p.y, moduleGridOptions);
+        const result = isShipModule(modulePlacement)
+          ? placeShipModule(project, modulePlacement, p.x, p.y, objectSnap && !event.altKey)
+          : placeModuleGrid(project, modulePlacement, p.x, p.y, moduleGridOptions);
         if (commit(result.project)) {
           const keepPlacing = repeatModule || event.shiftKey;
           setSelected(keepPlacing ? null : result.selectedId);
@@ -1084,7 +1089,7 @@ export default function BlueprintEditor() {
             }}
           />
           <HelpHint>
-            {isColony(project)
+            {isShip(project) ? 'Naves e estações: módulos com entradas compatíveis.' : isColony(project)
               ? 'Colônia: áreas externas e infraestrutura.'
               : 'Construção: interiores, salas e pavimentos.'}{' '}
             Trocar o modo preserva o mapa e suas medidas.
@@ -1782,6 +1787,18 @@ export default function BlueprintEditor() {
             />
           )}
 
+          {isShip(project) && <ShipModulePanel
+            project={project} selected={selected}
+            disabled={!!gesture || !!points.length || !!connectionPlacement || !!modulePlacement}
+            onError={setMessage}
+            onChange={(next)=>{if(commit(next)){setPastedGroup(null);setMessage('Módulo atualizado. Ctrl+Z desfaz.');}}}
+            onPlace={(module)=>{
+              setModuleGridOptions({rows:1,columns:1,gap:0});setModulePlacement(module);
+              setConnectionPlacement(null);setTool('select');setSelected(null);setPastedGroup(null);
+              setRotationPivot(null);setCursor(null);
+              setMessage('Posicione o módulo. Aproxime as entradas para encaixar; R gira.');
+              svgRef.current?.focus({preventScroll:true});
+            }}/>}
           {!isColony(project) && (
             <ModuleLibrary
               project={project}
@@ -1986,7 +2003,7 @@ export default function BlueprintEditor() {
               >
                 Cancelar
               </button>
-              <details className="blueprint-module-grid">
+              {!isShipModule(modulePlacement) && <details className="blueprint-module-grid">
                 <summary>
                   Repetir em grade ({moduleGridOptions.rows * moduleGridOptions.columns})
                 </summary>
@@ -2021,7 +2038,7 @@ export default function BlueprintEditor() {
                     Uma cópia
                   </button>
                 </div>
-              </details>
+              </details>}
               <label className="blueprint-repeat-module">
                 <input
                   type="checkbox"
@@ -2046,6 +2063,7 @@ export default function BlueprintEditor() {
                     rotateFreely();
                   }}
                 >
+                  <span className="blueprint-angle-caption">Rotação (°)</span>
                   <NumberField
                     type="number"
                     min="-360"
@@ -2063,7 +2081,7 @@ export default function BlueprintEditor() {
                     title="Aplicar ângulo à seleção"
                     disabled={!editable || !!gesture || !!points.length}
                   >
-                    Aplicar ângulo
+                    Girar
                   </button>
                 </form>
               )}
@@ -2071,50 +2089,30 @@ export default function BlueprintEditor() {
                 pastedGroup.ids.every(
                   (id) => project.elements.find((item) => item.id === id)?.kind === 'asset',
                 ) && (
-                  <form
-                    className="blueprint-arrange-control"
-                    onSubmit={(event) => {
-                      event.preventDefault();
+                  <AlignmentControls count={pastedGroup.ids.length}
+                    disabled={!editable || !!gesture || !!points.length}
+                    onAlign={(mode) => {
                       try {
-                        if (commit(arrangeEquipment(project, pastedGroup.ids, arrangement))) {
+                        if (commit(arrangeEquipment(project, pastedGroup.ids, mode))) {
                           setRotationPivot(null);
                           svgRef.current?.focus();
                         }
-                      } catch (error) {
-                        setMessage(error.message);
-                      }
+                      } catch (error) {setMessage(error.message);}
                     }}
-                  >
-                    <select
-                      aria-label="Alinhamento dos equipamentos"
-                      value={arrangement}
-                      onChange={(event) => setArrangement(event.target.value)}
-                    >
-                      {Object.entries(arrangements).map(([value, title]) => (
-                        <option
-                          key={value}
-                          value={value}
-                          disabled={value.startsWith('distribute') && pastedGroup.ids.length < 3}
-                        >
-                          {title}
-                        </option>
-                      ))}
-                    </select>
-                    <button disabled={!!gesture || !!points.length}>Alinhar</button>
-                  </form>
+                  />
                 )}
               {rotationFrame && (
                 <button
                   type="button"
                   className="blueprint-pivot-reset"
-                  title="Restaurar o centro da seleção como pivô"
+                  title="Voltar a girar ao redor do centro da seleção. Não move os objetos."
                   disabled={!!gesture}
                   onClick={() => {
                     setRotationPivot(null);
                     svgRef.current?.focus();
                   }}
                 >
-                  Centralizar pivô
+                  Restaurar centro de rotação
                 </button>
               )}
               {[
@@ -2394,7 +2392,9 @@ export default function BlueprintEditor() {
                 element={{ x: cursor.x, y: cursor.y, text: label, ...labelStyle }}
               />
             )}
-            {modulePlacement && cursor && (
+            {isShip(project) && <ShipPortsOverlay project={project}/>}
+            {modulePlacement && cursor && (isShipModule(modulePlacement) ?
+              <ShipPlacementPreview project={project} module={modulePlacement} point={cursor} snap={objectSnap}/> :
               <ModulePlacementPreview
                 module={modulePlacement}
                 point={cursor}
@@ -2678,6 +2678,17 @@ export default function BlueprintEditor() {
                       onChange={(value) => property('floorFinish', value)}
                     />
                   )}
+                  {['room','polygon','ellipse'].includes(selectedElement.kind) && <label>
+                    Revestimento das paredes
+                    <select value={selectedElement.wallLining || 'none'} onChange={e=>property('wallLining',e.target.value)}>
+                      <option value="none">Sem revestimento</option>
+                      <option value="technical">Tubulações e reforços</option>
+                      <option value="servers">Servidores integrados</option>
+                      <option value="ducts">Dutos integrados</option>
+                      <option value="panels">Painéis de manutenção</option>
+                      <option value="padded">Estofamento segmentado</option>
+                    </select>
+                  </label>}
                   {selectedElement.kind === 'trace' && (
                     <TraceControls
                       colony={isColony(project)}
@@ -2975,6 +2986,23 @@ export default function BlueprintEditor() {
                     >
                       <ToolIcon name="polygon" /> Converter salas em vértices
                     </button>
+                  )}
+                  {selectedElement.kind === 'asset' && !(pastedGroup?.ids.length > 1) && (
+                    <fieldset disabled={!editable || !!gesture}>
+                      <legend>Espelhar objeto</legend>
+                      <div className="blueprint-quick-actions">
+                        <button type="button" aria-pressed={!!selectedElement.flipX}
+                          title="Trocar esquerda e direita no eixo do objeto"
+                          onClick={() => property('flipX', !selectedElement.flipX)}>
+                          ↔ Horizontal
+                        </button>
+                        <button type="button" aria-pressed={!!selectedElement.flipY}
+                          title="Trocar frente e fundo no eixo do objeto"
+                          onClick={() => property('flipY', !selectedElement.flipY)}>
+                          ↕ Vertical
+                        </button>
+                      </div>
+                    </fieldset>
                   )}
                   {(selectedElement.kind === 'asset' || pastedGroup?.ids.length) && (
                     <div className="blueprint-quick-actions">

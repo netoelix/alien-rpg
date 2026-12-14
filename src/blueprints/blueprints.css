@@ -1153,3 +1153,72 @@
   text-align: center;
   font-size: 11px;
 }
+.blueprint-ship-library { border:1px solid #78ebae55; border-radius:8px; padding:12px; margin:12px 0; }
+.blueprint-ship-library h3 { margin:0 0 4px; color:#78ebae; }
+.blueprint-ship-library p { font-size:12px; line-height:1.5; }
+.blueprint-ship-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.blueprint-ship-cards button { display:flex; flex-direction:column; align-items:stretch; padding:6px; font-size:11px; text-align:left; }
+.blueprint-ship-cards svg { width:100%; height:95px; color:#78ebae; background:#04120d; }
+.blueprint-ship-controls { display:grid; gap:8px; border-top:1px solid #78ebae44; padding-top:10px; }
+.blueprint-ship-hint { opacity:.8; }
+
+.blueprint-selection-toolbar .blueprint-alignment-menu { position: relative; align-self: center; margin: 0; border: 0; padding: 0; }
+.blueprint-alignment-menu > summary { cursor: pointer; padding: 12px 10px; border: 1px solid #356849; border-radius: 4px; }
+.blueprint-alignment-menu > summary:focus-visible { outline: 2px solid #f1c46c; outline-offset: 2px; }
+.blueprint-alignment-panel { position: absolute; bottom: calc(100% + 10px); right: 0; width: min(340px, 75vw); max-height: 65vh; overflow-y: auto; padding: 14px; background: #081b13; border: 1px solid #52896a; border-radius: 8px; box-shadow: 0 8px 30px #0008; }
+.blueprint-alignment-panel p { margin: 0 0 12px; font-size: 12px; line-height: 1.5; }
+.blueprint-alignment-panel fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.blueprint-alignment-panel legend { font-size: 12px; margin-bottom: 6px; }
+.blueprint-alignment-options { display: flex; gap: 6px; }
+.blueprint-selection-toolbar .blueprint-alignment-options button { flex: 1; width: auto; min-width: 0; gap: 4px; font-size: 11px; }
+.blueprint-alignment-options button:hover:not(:disabled) { border-color: #f1c46c; background: #163d2c; }
+.blueprint-alignment-options button:focus-visible { outline: 2px solid #f1c46c; outline-offset: 1px; }
+.blueprint-alignment-panel small { display: block; font-size: 11px; line-height: 1.5; opacity: .8; }
+.blueprint-angle-caption { font-size: 11px; }
+.blueprint-angle-control { padding-right: 8px; border-right: 1px solid #356849; }
+
+/* Compact selection bar; popup action tiles retain their own dimensions. */
+.blueprint-selection-toolbar {
+  align-items: center;
+  gap: 6px;
+}
+.blueprint-selection-toolbar > button,
+.blueprint-selection-toolbar .blueprint-angle-control button {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.blueprint-selection-toolbar > button:not(.blueprint-pivot-reset) {
+  width: 40px;
+  padding: 8px;
+}
+.blueprint-selection-toolbar .blueprint-angle-control {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+.blueprint-selection-toolbar .blueprint-angle-control input {
+  box-sizing: border-box;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+}
+.blueprint-selection-toolbar .blueprint-angle-caption {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.blueprint-selection-toolbar .blueprint-alignment-menu > summary {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 10px;
+  line-height: 38px;
+  white-space: nowrap;
+}
+.blueprint-selection-toolbar .blueprint-pivot-reset {
+  font-size: 11px;
+  padding: 0 10px;
+}

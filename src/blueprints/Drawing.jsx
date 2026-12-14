@@ -1,4 +1,6 @@
+import { WallLining } from './WallLining.jsx';
 import { wallMaskBounds } from './wall-mask-bounds.js';
+import { redundantShipDoors } from './ship-modules.js';
 import { OpeningSymbol } from './OpeningSymbol.jsx';
 import { isWindow } from './opening-types.js';
 import { CirculationNetwork } from './CirculationNetwork.jsx';
@@ -60,6 +62,7 @@ export const Drawing = memo(function Drawing({
     [project.elements, preview],
   );
   const visible = (id) => project.layers.find((l) => l.id === id)?.visible;
+  const redundantDoors = useMemo(() => redundantShipDoors({ elements }), [elements]);
   const reliefCutouts = useMemo(() => mineCutouts(elements), [elements]);
   const fences = useMemo(() => fenceGeometry(elements), [elements]);
   const opacity = (id) => project.layers.find((l) => l.id === id)?.opacity ?? 1;
@@ -381,6 +384,7 @@ export const Drawing = memo(function Drawing({
                       mask={'url(#blueprint-walls-' + plane + ')'}
                     />
                   )}
+                  {structure.filter(e=>visualLayer(e)===plane&&e.wallLining).map(e=><WallLining key={e.id} element={e} elements={elements} ink={palette.ink} floor={palette.floor}/>)}
                   <g mask="url(#blueprint-section-cuts)" fill="none" stroke={palette.ink}>
                     <g mask="url(#blueprint-junction-outside)" fill={palette.ink} stroke="none">
                       {junctions
@@ -490,7 +494,7 @@ export const Drawing = memo(function Drawing({
                 strokeWidth=".12"
               >
                 {items
-                  .filter((e) => e.kind === 'door')
+                  .filter((e) => e.kind === 'door' && !redundantDoors.has(e.id))
                   .map(
                     (e) =>
                       doorPosition(e, elements) && (
@@ -755,4 +759,3 @@ export const Drawing = memo(function Drawing({
     </>
   );
 });
-

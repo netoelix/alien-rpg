@@ -1,4 +1,5 @@
 import { arcEdges } from './arc-edges.js';
+import { redundantShipDoors } from '../ship-modules.js';
 import { persistentWallStructure, sharedWallStructures } from '../shared-walls.js';
 import { wallRuns, corridorCorners, openingGeometry } from '../wall-geometry.js';
 import { isWindow } from '../opening-types.js';
@@ -67,8 +68,9 @@ export function buildFoundryBarriers(
       };
     }),
   );
+  const redundantDoors = redundantShipDoors({elements});
   const openings = elements
-    .filter((e) => e.kind === 'door' && !e.hidden && originals.some((p) => p.id === e.wallId))
+    .filter((e) => e.kind === 'door' && !e.hidden && !redundantDoors.has(e.id) && originals.some((p) => p.id === e.wallId))
     .map((e) => ({
       ...e,
       curvedSupport: originals.find((p) => p.id === e.wallId)?.kind === 'ellipse',
@@ -146,4 +148,3 @@ export function buildFoundryBarriers(
     warnings,
   };
 }
-

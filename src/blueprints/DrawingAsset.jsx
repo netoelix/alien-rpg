@@ -50,7 +50,7 @@ export const DrawingAsset = memo(function DrawingAsset({ element: e, prefix, pal
   return (
     <g
       data-object={e.id}
-      transform={`translate(${e.x + e.w / 2} ${e.y + e.h / 2}) rotate(${e.rotation}) translate(${-e.w / 2} ${-e.h / 2})`}
+      transform={`translate(${e.x + e.w / 2} ${e.y + e.h / 2}) rotate(${e.rotation}) scale(${e.flipX ? -1 : 1} ${e.flipY ? -1 : 1}) translate(${-e.w / 2} ${-e.h / 2})`}
     >
       <svg
         width={e.w}

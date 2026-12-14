@@ -83,6 +83,11 @@ function placeCopies(project, clipboard, dx, dy) {
   );
   copies.forEach((element) => {
     if (element.groupId) element.groupId = groups.get(element.groupId);
+    // Copying a whole module creates a new owner; isolated furniture becomes independent.
+    if (element.shipOwner) {
+      if (ids.has(element.shipOwner)) element.shipOwner = ids.get(element.shipOwner);
+      else delete element.shipOwner;
+    }
   });
   return {
     project: { ...project, elements: [...project.elements, ...copies] },

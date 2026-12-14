@@ -27,7 +27,7 @@ export const catalogGroups = [
   {
     id: 'technical',
     name: 'Operações e indústria',
-    categories: ['mining-production', 'command', 'engineering', 'workshop', 'cargo'],
+    categories: ['ship-interior', 'mining-production', 'command', 'engineering', 'workshop', 'cargo'],
   },
   {
     id: 'care',
@@ -47,4 +47,3 @@ export const catalogGroups = [
     categories: ['levels', 'floor-signage', 'floor-technical', 'access'],
   },
 ];
-
