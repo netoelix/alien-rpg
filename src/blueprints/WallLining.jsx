@@ -1,0 +1,72 @@
+import { useId } from 'react';
+import { wallSegments, doorPosition } from './model.js';
+import { Shape } from './FloorShape.jsx';
+import { wallWidths } from './wall-geometry.js';
+import { insetLoop,loopPath,loopSamples,liningRayDepth } from './wall-lining-geometry.js';
+export function WallLining({element,elements,ink,floor}) {
+ const id=useId().replace(/:/g,'');
+ if (!element.wallLining || element.wallLining==='none' || !['room','polygon','ellipse'].includes(element.kind)) return null;
+ const edges=wallSegments(element),points=edges.map(e=>e[0]);
+ if(points.length<3)return null;
+ const base=Math.max(.2,...(element.walls||[]).map(w=>wallWidths[w.type]||0));
+ const depth=base+(element.wallLining==='servers'?.6:.32),outer=insetLoop(points,base),inner=insetLoop(points,depth);
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const bounds={x:Math.min(...xs)-2,y:Math.min(...ys)-2,width:Math.max(...xs)-Math.min(...xs)+4,height:Math.max(...ys)-Math.min(...ys)+4};
+ const cuts=[];
+ for(const opening of elements.filter(e=>e.kind==='door')) {
+  const p=doorPosition(opening,elements);if(!p)continue;
+  if(opening.wallId!==element.id&&!edges.some(([a,b])=>{
+   const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),t=((p.x-a[0])*dx+(p.y-a[1])*dy)/(l*l);
+   return t>=0&&t<=1&&Math.abs((p.x-a[0])*dy-(p.y-a[1])*dx)/l<.05;
+  }))continue;
+  const rad=p.rotation*Math.PI/180,reach=opening.width/2+.08;
+  cuts.push([[p.x-Math.cos(rad)*reach,p.y-Math.sin(rad)*reach],[p.x+Math.cos(rad)*reach,p.y+Math.sin(rad)*reach]]);
+ }
+ for(const w of element.walls||[])if(['open','glass'].includes(w.type)&&edges[w.segment]){
+  const [a,b]=edges[w.segment];cuts.push([w.start,w.end].map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]));
+ }
+ const lerp=(loop,{edge,t})=>{const a=loop[edge],b=loop[(edge+1)%loop.length];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
+ const style=element.wallLining;
+ return <g pointerEvents="none">
+  <defs>
+   <clipPath id={id+'clip'}><Shape element={element}/></clipPath>
+   <mask id={id+'cuts'} maskUnits="userSpaceOnUse" {...bounds}>
+    <rect {...bounds} fill="white"/>
+    {cuts.map(([a,b],i)=><path key={i} d={'M'+a.join(' ')+'L'+b.join(' ')} stroke="black" strokeWidth={2*(depth*2+.15)} strokeLinecap="butt"/>)}
+   </mask>
+  </defs>
+  <g clipPath={'url(#'+id+'clip)'} mask={'url(#'+id+'cuts)'} stroke={ink} fill="none" strokeWidth={.025} strokeLinejoin="round">
+   <path d={loopPath(points)} stroke={floor} strokeWidth={depth*2}/>
+   <path d={loopPath(points)} stroke={ink} strokeWidth={base*2}/>
+   <path d={loopPath(inner)} strokeWidth={.045}/>
+   <path d={loopPath(outer)} strokeWidth={.035}/>
+   {(style==='technical'?[base+.08,base+.16,base+.24]:['ducts','servers'].includes(style)?[base+.06,depth-.06]:[]).map(d=><path key={d} d={loopPath(insetLoop(points,d))} strokeWidth={style==='technical'?.045:.025}/>)}
+   {loopSamples(points,style==='technical'?1.2:style==='padded'?.65:.9).map((sample,i)=>{
+    const a=lerp(outer,sample),b=lerp(inner,sample);
+    return <g key={i}>
+      <path d={'M'+a.join(' ')+'L'+b.join(' ')} strokeWidth={style==='padded'?.045:.035}/>
+      {style==='servers'&&[.25,.45,.65,.8].map(t=><circle key={t} cx={a[0]+(b[0]-a[0])*t} cy={a[1]+(b[1]-a[1])*t} r={.035}/>)}
+    </g>;
+   })}
+   {style==='padded'&&<path d={loopPath(insetLoop(points,depth-.06))} strokeWidth={.018}/>}
+  </g>
+  <g clipPath={'url(#'+id+'clip)'} mask={'url(#'+id+'cuts)'} stroke={ink} fill={floor} strokeWidth={.025}>
+   {cuts.map(([a,b],i)=>{
+    const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+    return [a,b].map((point,end)=><g key={i+'-'+end} transform={`translate(${point[0]} ${point[1]}) rotate(${angle})`}>
+     {[-1,1].map(side=>{
+      const rad=angle*Math.PI/180,direction=[-Math.sin(rad)*side,Math.cos(rad)*side];
+      const endDepth=liningRayDepth(point,direction,inner),startDepth=liningRayDepth(point,direction,outer);
+      if(!Number.isFinite(endDepth)||endDepth>depth*2+.15)return null;
+      return <g key={side} transform={`scale(${end?1:-1} ${side})`}>
+      <rect x=".005" y={startDepth-.015} width=".11" height={endDepth-startDepth+.03} rx={style==='padded'?.04:.012}/>
+      {style==='technical'?<>
+       {[.08,.16,.24].map(d=><rect key={d} x=".115" y={base+d-.035} width=".075" height=".07" rx=".018"/>)}
+      </>:style==='ducts'?<path d={`M.045 ${base+.035}V${depth-.035} M.08 ${base+.035}V${depth-.035}`} fill="none"/>:
+       <path d={`M.06 ${startDepth+.045}V${endDepth-.045}`} fill="none"/>}
+     </g>;})}
+    </g>);
+   })}
+  </g>
+ </g>;
+}

@@ -2,6 +2,7 @@ import { legacyAssets } from './legacy-assets.js';
 import { vehicleAssets } from './vehicle-assets.js';
 import { colonyAssets } from './colony-assets.js';
 export const assetCategories = [
+  {id:'ship-interior',name:'Naves · instalações integradas',items:['shipTowBase','shipTensioner','shipDockRing','shipEvaStation','shipCargoHatch','shipPlainDesk','shipSuitRack','shipEscapePod','shipServiceRail','shipFixedDesk','shipConsole','shipTechnicalLiner','shipSpine']},
   { id: 'music', name: 'Instrumentos musicais', items: [] },
   { id: 'worship', name: 'Igrejas e capelas', items: [] },
   { id: 'infestation', name: 'Infestação alienígena', items: [] },
@@ -189,4 +190,3 @@ export const assetCategories = [
     ]),
   ].filter((id) => !Object.hasOwn(legacyAssets, id)),
 }));
-

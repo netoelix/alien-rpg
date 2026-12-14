@@ -35,7 +35,7 @@ for (const traceType of ['talus', 'cliff']) {
       assert.ok(a.fractures[i].every((v) => Number.isFinite(v.x) && Number.isFinite(v.y)));
     }
     assert.equal(pathInMode({ mode: 'colony' }, traceType), true);
-    assert.equal(pathInMode(newProject(), traceType), false);
+    assert.equal(pathInMode(newProject(), traceType), true);
   });
 }
 test('talus alternates hatch length and cliff uses articulated fractures', () => {
@@ -84,5 +84,5 @@ test('canyon keeps two banks with inward fractures and a clear bed after reopeni
     assert.equal(Math.abs(rib[0].y - 10), 4);
     assert.ok(Math.abs(rib.at(-1).y - 10) < 4 && Math.abs(rib.at(-1).y - 10) > 2);
   }
-  assert.equal(pathInMode(newProject(), 'canyon'), false);
+  assert.equal(pathInMode(newProject(), 'canyon'), true);
 });

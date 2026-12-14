@@ -172,7 +172,10 @@ export const revisedAssets = {
       P('M.06 2.44V.06H2.44V2.44H2.32V.18H.18V2.44Z', 'inherit'),
       R(0.18, 0.2, 2.1, 0.6),
       ...panel(0.45, 0.3),
-      ...seat(0.8, 1.2),
+      // Backrest faces the entrance; operator faces the counter above.
+      R(.8, 1.2, .5, .55, .08),
+      R(.83, 1.61, .44, .12, .04),
+      P('M.765 1.33v.22M1.335 1.33v.22'),
       P('M.06 2.44H.7M1.5 2.44H2.44'),
     ],
     'Bancas e atendimento',

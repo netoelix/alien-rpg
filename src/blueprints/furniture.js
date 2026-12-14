@@ -1,3 +1,4 @@
+import { shipAssets } from './ship-assets.js';
 import { vehicleAssets } from './vehicle-assets.js';
 import { colonyAssets } from './colony-assets.js';
 import { levelAssets } from './level-assets.js';
@@ -5,6 +6,7 @@ import { floorMarkings } from './floor-markings.js';
 import { environmentAssets } from './environment-assets.js';
 // Footprints in metres; legacy schematic assets retain their original defaults.
 export const furniture = {
+  ...shipAssets,
   ...vehicleAssets,
   ...colonyAssets,
   stairs: { name: 'Escada entre pavimentos', w: 2, h: 2 },

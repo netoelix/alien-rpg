@@ -1,3 +1,5 @@
+import { shipAssets } from './ship-assets.js';
+import { ShipFurniture } from './ShipFurniture.jsx';
 import { SanitaryFixture } from './SanitaryFixture.jsx';
 import { vehicleAssets } from './vehicle-assets.js';
 import { ColonyFurniture } from './ColonyFurniture.jsx';
@@ -11,6 +13,7 @@ import { EnvironmentFurniture } from './EnvironmentFurniture.jsx';
 import { environmentAssets } from './environment-assets.js';
 import { furniture } from './furniture.js';
 export function Furniture({ type, floor, w = furniture[type]?.w, h = furniture[type]?.h }) {
+  if (shipAssets[type]) return <ShipFurniture type={type} w={w} h={h}/>;
   if (colonyAssets[type] || vehicleAssets[type])
     return <ColonyFurniture type={type} w={w} h={h} floor={floor} />;
   if (['stairs', 'elevator'].includes(type)) return <AccessFurniture type={type} w={w} h={h} />;

@@ -108,6 +108,7 @@ export function setWallSection(project, id, section) {
   );
 }
 export const assetTypes = [
+  'shipTowBase','shipTensioner','shipDockRing','shipEvaStation','shipCargoHatch','shipPlainDesk', 'shipSuitRack', 'shipEscapePod', 'shipServiceRail', 'shipFixedDesk', 'shipConsole', 'shipTechnicalLiner', 'shipSpine',
   ...new Set([
     'surveillanceCamera',
     'crtStation',
@@ -870,6 +871,13 @@ function normalizeProjectData(raw) {
       if (!Object.hasOwn(visualLayers, e.visualLayer)) throw Error('Camada visual inválida.');
       base.visualLayer = e.visualLayer;
     }
+    for (const flag of ['flipX', 'flipY']) {
+      if (e[flag] !== undefined) {
+        if (e.kind !== 'asset' || typeof e[flag] !== 'boolean')
+          throw new Error('Espelhamento de objeto inválido.');
+        base[flag] = e[flag];
+      }
+    }
     if (e.stackOrder !== undefined) {
       if (e.kind !== 'asset') throw new Error('Ordem de sobreposição inválida.');
       base.stackOrder = number(e.stackOrder, -1000000, 1000000);
@@ -908,11 +916,24 @@ function normalizeProjectData(raw) {
       );
     }
     if (e.name !== undefined) base.name = string(e.name, 80);
+    if (e.shipOwner !== undefined) base.shipOwner = string(e.shipOwner, 100);
+    if (e.shipModule !== undefined) {
+      if (!['polygon', 'room'].includes(e.kind)) throw Error('Estrutura de módulo naval inválida.');
+      base.shipModule = string(e.shipModule, 80);
+    }
+    if (e.shipPort !== undefined) {
+      if (e.kind !== 'door') throw Error('Encaixe naval inválido.');
+      base.shipPort = string(e.shipPort, 80);
+    }
     if (e.groupId !== undefined) {
       base.groupId = string(e.groupId, 100);
       if (!base.groupId.trim()) throw new Error('Identificador de grupo inválido.');
     }
     if (layerFor(e.kind) === 'structure' && e.joinWalls === true) base.joinWalls = true;
+    if (e.wallLining !== undefined) {
+      if (!['room','polygon','ellipse'].includes(e.kind) || !['none','technical','panels','padded','ducts','servers'].includes(e.wallLining)) throw new Error('Revestimento de parede inválido.');
+      base.wallLining=e.wallLining;
+    }
     if (e.floorFinish !== undefined) {
       if (!floorKinds.includes(e.kind)) throw new Error('Este objeto não possui piso.');
       base.floorFinish = normalizeFloorFinish(e.floorFinish);
@@ -1327,4 +1348,3 @@ export function exampleProject() {
     elements,
   };
 }
-
