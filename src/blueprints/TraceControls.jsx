@@ -19,6 +19,8 @@ export function TraceControls({ value, onChange, showType = true, colony = false
             ...Object.entries(circulationTypes),
             ['hazardLine', 'Faixa de segurança'],
             ['walkwayLine', 'Faixa de circulação'],
+            ['bootTrail', 'Trilha de pegadas'],
+            ['bloodDrag', 'Sangue · arrasto'],
             ['river', 'Rio'],
             ['pipe', 'Tubulação'],
             ['cable', 'Fiação'],
@@ -45,6 +47,15 @@ export function TraceControls({ value, onChange, showType = true, colony = false
         />
         Arredondar curvas
       </label>
+      {value.traceType === 'bootTrail' && (
+        <label>Distância entre passos (m)
+          <NumberField min=".25" max="10" step=".05" value={value.repeatSpacing || .65}
+            onChange={e => onChange('repeatSpacing', Number(e.target.value))} />
+        </label>
+      )}
+      {value.traceType === 'bloodDrag' && (
+        <p>O primeiro ponto forma a poça. O arrasto afina até o último ponto.</p>
+      )}
       {value.traceType === 'road' && (
         <label>
           Calçadas automáticas (m por lado)
@@ -153,4 +164,3 @@ export function TraceControls({ value, onChange, showType = true, colony = false
     </fieldset>
   );
 }
-

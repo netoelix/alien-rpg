@@ -1,3 +1,4 @@
+import { barricades } from './barricades.js';
 import { shipAssets } from './ship-assets.js';
 import { ShipFurniture } from './ShipFurniture.jsx';
 import { SanitaryFixture } from './SanitaryFixture.jsx';
@@ -12,7 +13,9 @@ import { floorMarkings } from './floor-markings.js';
 import { EnvironmentFurniture } from './EnvironmentFurniture.jsx';
 import { environmentAssets } from './environment-assets.js';
 import { furniture } from './furniture.js';
+import { Barricade } from './Barricade.jsx';
 export function Furniture({ type, floor, w = furniture[type]?.w, h = furniture[type]?.h }) {
+  if (barricades[type]) return <Barricade type={type} w={w} h={h} />;
   if (shipAssets[type]) return <ShipFurniture type={type} w={w} h={h}/>;
   if (colonyAssets[type] || vehicleAssets[type])
     return <ColonyFurniture type={type} w={w} h={h} floor={floor} />;

@@ -12,6 +12,38 @@ const pod = (x) => [
   rect(x + 20, 49, 3, 9, 1),
 ];
 export const serviceDeckAssets = {
+  mortuaryBank: medical('Necrotério · três gavetas refrigeradas', 3, 2.25, [
+    rect(1, 1, 98, 98, 3),
+    ...[3, 35, 67].flatMap(x => [
+      rect(x, 4, 30, 92, 2),
+      rect(x + 3, 8, 24, 73, 4),
+      rect(x + 7, 12, 16, 9, 2),
+      line(`M${x+5} 28h20m-20 3h20m-20 35h20m-20 3h20`),
+      rect(x + 9, 86, 12, 5, 1),
+      circle(x + 5, 88, 1.4),
+      rect(x + 23, 85, 4, 7),
+    ]),
+  ]),
+  sealedLitter: medical('Maca funerária · capa fechada', .92, 2.15, [
+    rect(5, 3, 90, 94, 6),
+    rect(26, 1, 48, 5, 2),
+    rect(26, 94, 48, 5, 2),
+    body('M28 12Q50 5 72 12L86 26L75 84Q50 95 25 84L14 26Z'),
+    line('M50 11V88M54 11V88M19 30L80 34M21 34L79 38M25 67L75 64M25 71L75 68'),
+    rect(46, 14, 12, 6, 1),
+    rect(59, 72, 11, 8, 1),
+  ]),
+  autopsyStation: medical('Mesa de autópsia · cuba e calhas', 1.25, 2.65, [
+    body('M3 2H97V87L83 98H17L3 87Z'),
+    rect(9, 5, 61, 15, 4),
+    circle(40, 13, 3),
+    line('M78 7H91M78 11H91M78 15H91M8 23H92'),
+    rect(11, 26, 78, 63, 8),
+    rect(29, 29, 42, 7, 3),
+    ...[41, 47, 53, 59, 65, 71, 77].map(y => line(`M19 ${y}l26 2m10 0 26 -2`)),
+    line('M50 39V82M25 93H75'),
+    circle(50, 84, 3),
+  ]),
   strippedEngineStand: workshop('Cavalete com motor desmontado', 2.1, 1.45, [
     rect(4, 14, 8, 73, 2),
     rect(88, 14, 8, 73, 2),

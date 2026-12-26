@@ -1,3 +1,4 @@
+import { EvidenceTrail } from './EvidenceTrail.jsx';
 import { UtilityTrace } from './UtilityTrace.jsx';
 import { Relief } from './Relief.jsx';
 import { SignageTrace } from './SignageTrace.jsx';
@@ -25,6 +26,8 @@ export function Trace({ element, floor, ink, cutouts, fences }) {
   const g = traceGeometry(element),
     rail = element.traceType === 'rail',
     channel = ['channel', 'gratedChannel'].includes(element.traceType);
+  if (['bootTrail', 'bloodDrag'].includes(element.traceType))
+    return <EvidenceTrail element={element} points={g.center} ink={ink} />;
   if (['hazardLine', 'walkwayLine'].includes(element.traceType))
     return <SignageTrace element={element} geometry={g} />;
   if (isCirculation(element))
@@ -82,4 +85,3 @@ export function Trace({ element, floor, ink, cutouts, fences }) {
     </g>
   );
 }
-

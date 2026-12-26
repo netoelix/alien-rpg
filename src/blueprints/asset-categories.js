@@ -1,7 +1,14 @@
+import { barricades } from './barricades.js';
 import { legacyAssets } from './legacy-assets.js';
 import { vehicleAssets } from './vehicle-assets.js';
 import { colonyAssets } from './colony-assets.js';
 export const assetCategories = [
+  { id: 'horror', name: 'Horror', items: [] },
+  { id: 'investigation', name: 'Investigação', items: [] },
+  { id: 'damage', name: 'Avarias', items: [] },
+  { id: 'abandoned', name: 'Ambientes abandonados', items: [] },
+  { id: 'survivors', name: 'Sinais de sobrevivência', items: [] },
+  {id:'barricades',name:'Barricadas',items:Object.keys(barricades)},
   {id:'ship-interior',name:'Naves · instalações integradas',items:['shipTowBase','shipTensioner','shipDockRing','shipEvaStation','shipCargoHatch','shipPlainDesk','shipSuitRack','shipEscapePod','shipServiceRail','shipFixedDesk','shipConsole','shipTechnicalLiner','shipSpine']},
   { id: 'music', name: 'Instrumentos musicais', items: [] },
   { id: 'worship', name: 'Igrejas e capelas', items: [] },

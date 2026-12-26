@@ -12,6 +12,48 @@ const pilotControls = (x) => [
 ];
 
 export const crewDeckAssets = {
+  recorderCradle: command('Berço blindado do gravador de voo', 1.5, 1.18, [
+    body('M3 18L16 3H84L97 18V82L84 97H16L3 82Z'),
+    rect(9, 13, 82, 74, 6), rect(24, 25, 52, 50, 3),
+    ...[12, 79].flatMap(x=>[rect(x,31,9,38,2),circle(x+4.5,39,2),circle(x+4.5,61,2)]),
+    line('M27 19H73M27 81H73M33 87V96M67 87V96M44 91H56'),
+  ]),
+  laundryDryer: {
+    name: 'Secadora de bordo · tambor ventilado', category: 'sanitary', w: 1.1, h: 1,
+    shapes: [
+      rect(2, 3, 96, 94, 5), rect(8, 9, 84, 15, 2),
+      rect(14, 13, 31, 7, 1), circle(72, 16, 4), circle(84, 16, 4),
+      rect(9, 29, 82, 57, 6), circle(50, 57, 24), circle(50, 57, 20),
+      ...[41, 50, 59].map(x=>line(`M${x} 68q-5 -5 0 -10t0 -11`)),
+      line('M16 91H84M17 41V73M83 41V73'),
+    ],
+  },
+  laundryCart: {
+    name: 'Carrinho de roupa · cesto de lona', category: 'sanitary', w: .8, h: 1.1,
+    shapes: [
+      rect(6, 9, 88, 87, 7), rect(12, 14, 76, 77, 5),
+      line('M22 9V3H78V9M13 22L25 33M86 22L74 33M13 83L24 73M86 83L75 73'),
+      body('M25 33L57 23L72 35L79 58L59 77L33 81L19 58Z'),
+      line('M25 33L48 46L59 77M48 46L72 35M31 66L45 61L39 48'),
+    ],
+  },
+  gymRower: {
+    name: 'Remo ergométrico · banco deslizante', category: 'fitness', w: .8, h: 2.4,
+    shapes: [
+      rect(9, 7, 82, 5, 2), rect(13, 91, 74, 5, 2), rect(42, 23, 16, 68, 2),
+      rect(29, 2, 42, 25, 6), rect(36, 5, 28, 18, 5),
+      ...[8, 11, 14, 17, 20].map(y=>line(`M40 ${y}h20`)),
+      rect(8, 30, 84, 3, 1), rect(13, 38, 24, 14, 3), rect(63, 38, 24, 14, 3),
+      line('M13 44H37M63 44H87M50 33V60M50 75V89'),
+      body('M21 62Q50 58 79 62V73Q50 77 21 73Z'),
+    ],
+  },
+  captainBerth: quarters('Cama de comando · cabeceira e nichos', 1.6, 2.35, [
+    rect(2, 2, 96, 96, 5), rect(6, 5, 88, 14, 2),
+    rect(10, 8, 18, 8, 1), rect(72, 8, 18, 8, 1), line('M33 10H67M33 14H67'),
+    rect(7, 21, 86, 73, 6), rect(20, 24, 60, 14, 4),
+    line('M7 44H93M7 49H93M13 50V86Q13 90 20 90H80Q87 90 87 86V50M7 82H93'),
+  ]),
   twinFlightDeck: command('Posto duplo de pilotagem', 3.1, 1.35, [
     body('M2 23L11 8H89L98 23V85H89L81 72H62L58 88H42L38 72H19L11 85H2Z'),
     ...pilotControls(13),

@@ -17,6 +17,8 @@ export const pathChoices = [
   ['gratedChannel', 'Canaleta gradeada'],
   ['hazardLine', 'Faixa de segurança'],
   ['walkwayLine', 'Faixa de circulação'],
+  ['bootTrail', 'Trilha de pegadas'],
+  ['bloodDrag', 'Sangue · arrasto'],
   ['river', 'Rio'],
   ['talus', 'Talude'],
   ['cliff', 'Penhasco'],
@@ -43,6 +45,8 @@ export function pathPreset(value) {
     gratedChannel: 0.4,
     hazardLine: 0.3,
     walkwayLine: 1.2,
+    bootTrail: 0.5,
+    bloodDrag: 0.75,
     river: 3,
     ledge: 1,
     talus: 4,
@@ -55,4 +59,3 @@ export function pathPreset(value) {
     style: { traceType: value, rounded: value !== 'fence', side: 1 },
   };
 }
-

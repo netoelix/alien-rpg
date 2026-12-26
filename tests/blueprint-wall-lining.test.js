@@ -38,3 +38,15 @@ test('AI doorway jamb reaches the chamfered server lining in both windings',()=>
   }
  }
 });
+import { corridorOutline } from '../src/blueprints/wall-lining-geometry.js';
+test('corridor lining follows bends and extends only through open ends',()=>{
+ for(const wallLining of ['technical','padded','panels','servers','ducts','none']){
+ const e={kind:'corridor',id:'passage',points:[{x:2,y:4},{x:9,y:4},{x:9,y:12}],width:3,closedEnd:true,wallLining};
+ const c=parseProject(JSON.stringify({...newProject(),elements:[e]})).elements[0];
+ assert.equal(c.wallLining,wallLining);
+ const loop=corridorOutline(c);
+ assert.equal(loop[0][0],1);
+ assert.equal(Math.max(...loop.map(v=>v[1])),12);
+ assert.ok(insetLoop(loop,.52).flat().every(Number.isFinite));
+ }
+});

@@ -1,3 +1,5 @@
+import { evidenceAssets } from './evidence-assets.js';
+import { incidentAssets } from './incident-assets.js';
 import { colonyStudies, colonyRoofAccessories } from './colony-studies.js';
 import { natureAssets } from './nature-assets.js';
 import { mineEntrances } from './mine-entrances.js';
@@ -58,6 +60,8 @@ export const colonyAssets = {
   ...freightAssets,
   ...crewDeckAssets,
   ...shipSystemsAssets,
+  ...incidentAssets,
+  ...evidenceAssets,
   ...serviceDeckAssets,
   ...containmentAssets,
   ...utilityAssets,
@@ -4147,4 +4151,3 @@ export const colonyAssets = {
   ...revisedAssets,
   ...expandedAssets,
 };
-
