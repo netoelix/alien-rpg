@@ -35,3 +35,39 @@ export function loopSamples(points, spacing) {
  }
  return out;
 }
+
+// Walk both sides in perimeter order. Extend open ends past the clipping mask
+// so that the return stroke never draws a bulkhead across a passage.
+export function corridorOutline(element) {
+  const radius = element.width / 2;
+  const axis = element.points;
+  const normals = axis.slice(1).map((b,i)=>{
+    const a=axis[i], dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+    return [-dy/len,dx/len];
+  });
+  function side(sign) {
+    const out=[];
+    axis.forEach(({x,y},i)=>{
+      const a=normals[i-1], b=normals[i];
+      if(!a || !b){
+        const [nx,ny]=a||b;
+        const ext=!a ? (element.closedStart?0:-1) : (element.closedEnd?0:1);
+        out.push([x+sign*radius*nx+ext*ny,y+sign*radius*ny-ext*nx]);
+        return;
+      }
+      const turn=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);
+      if(sign*turn<0){
+        const count=Math.ceil(Math.abs(turn)/(Math.PI/24));
+        for(let j=0;j<=count;j++){
+          const theta=Math.atan2(a[1],a[0])+turn*j/count;
+          out.push([x+sign*radius*Math.cos(theta),y+sign*radius*Math.sin(theta)]);
+        }
+      } else {
+        const k=sign*radius/Math.max(.25,1+Math.cos(turn));
+        out.push([x+(a[0]+b[0])*k,y+(a[1]+b[1])*k]);
+      }
+    });
+    return out;
+  }
+  return [...side(1),...side(-1).reverse()];
+}

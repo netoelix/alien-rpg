@@ -1,3 +1,4 @@
+import { barricades } from './barricades.js';
 import { layerFor } from './element-layer.js';
 export { layerFor } from './element-layer.js';
 import { remapPathAnchor } from './path-anchor.js';
@@ -108,6 +109,7 @@ export function setWallSection(project, id, section) {
   );
 }
 export const assetTypes = [
+  ...Object.keys(barricades),
   'shipTowBase','shipTensioner','shipDockRing','shipEvaStation','shipCargoHatch','shipPlainDesk', 'shipSuitRack', 'shipEscapePod', 'shipServiceRail', 'shipFixedDesk', 'shipConsole', 'shipTechnicalLiner', 'shipSpine',
   ...new Set([
     'surveillanceCamera',
@@ -931,7 +933,7 @@ function normalizeProjectData(raw) {
     }
     if (layerFor(e.kind) === 'structure' && e.joinWalls === true) base.joinWalls = true;
     if (e.wallLining !== undefined) {
-      if (!['room','polygon','ellipse'].includes(e.kind) || !['none','technical','panels','padded','ducts','servers'].includes(e.wallLining)) throw new Error('Revestimento de parede inválido.');
+      if (!['room','polygon','ellipse','corridor'].includes(e.kind) || !['none','technical','panels','padded','ducts','servers'].includes(e.wallLining)) throw new Error('Revestimento de parede inválido.');
       base.wallLining=e.wallLining;
     }
     if (e.floorFinish !== undefined) {
@@ -1054,6 +1056,8 @@ function normalizeProjectData(raw) {
             'river',
             'hazardLine',
             'walkwayLine',
+            'bootTrail',
+            'bloodDrag',
             'path',
             'sidewalk',
             'road',
@@ -1068,7 +1072,7 @@ function normalizeProjectData(raw) {
           throw new Error('Traçado decorativo inválido.');
         base.traceType = e.traceType;
         if (
-          ['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(e.traceType) &&
+          ['bootTrail', 'fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(e.traceType) &&
           e.repeatSpacing !== undefined
         )
           base.repeatSpacing = number(e.repeatSpacing, 0.25, 10);

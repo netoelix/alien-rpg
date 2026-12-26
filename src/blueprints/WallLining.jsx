@@ -2,14 +2,19 @@ import { useId } from 'react';
 import { wallSegments, doorPosition } from './model.js';
 import { Shape } from './FloorShape.jsx';
 import { wallWidths } from './wall-geometry.js';
-import { insetLoop,loopPath,loopSamples,liningRayDepth } from './wall-lining-geometry.js';
+import { corridorOutline,insetLoop,loopPath,loopSamples,liningRayDepth } from './wall-lining-geometry.js';
 export function WallLining({element,elements,ink,floor}) {
  const id=useId().replace(/:/g,'');
- if (!element.wallLining || element.wallLining==='none' || !['room','polygon','ellipse'].includes(element.kind)) return null;
- const edges=wallSegments(element),points=edges.map(e=>e[0]);
+ if (!element.wallLining || element.wallLining==='none' || !['room','polygon','ellipse','corridor'].includes(element.kind)) return null;
+ const corridor=element.kind==="corridor";
+ const edges=wallSegments(element);
+ if(!edges.length)return null;
+ const points=corridor?corridorOutline(element):edges.map(e=>e[0]);
  if(points.length<3)return null;
  const base=Math.max(.2,...(element.walls||[]).map(w=>wallWidths[w.type]||0));
- const depth=base+(element.wallLining==='servers'?.6:.32),outer=insetLoop(points,base),inner=insetLoop(points,depth);
+ const depth=Math.min(base+(element.wallLining==='servers'?.6:.32),corridor?element.width*.4:Infinity);
+ if(depth<=base+.03)return null;
+ const outer=insetLoop(points,base),inner=insetLoop(points,depth);
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
  const bounds={x:Math.min(...xs)-2,y:Math.min(...ys)-2,width:Math.max(...xs)-Math.min(...xs)+4,height:Math.max(...ys)-Math.min(...ys)+4};
  const cuts=[];
@@ -29,9 +34,10 @@ export function WallLining({element,elements,ink,floor}) {
  const style=element.wallLining;
  return <g pointerEvents="none">
   <defs>
-   <clipPath id={id+'clip'}><Shape element={element}/></clipPath>
+   <clipPath id={id+'clip'}>{corridor?<path d={loopPath(points)}/>:<Shape element={element}/>}</clipPath>
    <mask id={id+'cuts'} maskUnits="userSpaceOnUse" {...bounds}>
-    <rect {...bounds} fill="white"/>
+    {corridor?<Shape element={element} paint="white"/>:<rect {...bounds} fill="white"/>}
+    {corridor && element.joinWalls && elements.filter(e=>e.id!==element.id && !e.hidden && ["room","polygon","ellipse","corridor"].includes(e.kind)).map(e=><Shape key={e.id} element={e} paint="black"/>)}
     {cuts.map(([a,b],i)=><path key={i} d={'M'+a.join(' ')+'L'+b.join(' ')} stroke="black" strokeWidth={2*(depth*2+.15)} strokeLinecap="butt"/>)}
    </mask>
   </defs>
@@ -40,7 +46,7 @@ export function WallLining({element,elements,ink,floor}) {
    <path d={loopPath(points)} stroke={ink} strokeWidth={base*2}/>
    <path d={loopPath(inner)} strokeWidth={.045}/>
    <path d={loopPath(outer)} strokeWidth={.035}/>
-   {(style==='technical'?[base+.08,base+.16,base+.24]:['ducts','servers'].includes(style)?[base+.06,depth-.06]:[]).map(d=><path key={d} d={loopPath(insetLoop(points,d))} strokeWidth={style==='technical'?.045:.025}/>)}
+   {(style==='technical'?[base+.08,base+.16,base+.24]:['ducts','servers'].includes(style)?[base+.06,depth-.06]:[]).map(d=><path key={d} d={loopPath(insetLoop(points,Math.min(d,depth)))} strokeWidth={style==='technical'?.045:.025}/>)}
    {loopSamples(points,style==='technical'?1.2:style==='padded'?.65:.9).map((sample,i)=>{
     const a=lerp(outer,sample),b=lerp(inner,sample);
     return <g key={i}>
@@ -57,7 +63,7 @@ export function WallLining({element,elements,ink,floor}) {
      {[-1,1].map(side=>{
       const rad=angle*Math.PI/180,direction=[-Math.sin(rad)*side,Math.cos(rad)*side];
       const endDepth=liningRayDepth(point,direction,inner),startDepth=liningRayDepth(point,direction,outer);
-      if(!Number.isFinite(endDepth)||endDepth>depth*2+.15)return null;
+      if(!Number.isFinite(startDepth)||startDepth>=endDepth||!Number.isFinite(endDepth)||endDepth>depth*2+.15)return null;
       return <g key={side} transform={`scale(${end?1:-1} ${side})`}>
       <rect x=".005" y={startDepth-.015} width=".11" height={endDepth-startDepth+.03} rx={style==='padded'?.04:.012}/>
       {style==='technical'?<>

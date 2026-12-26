@@ -1,3 +1,4 @@
+import { barricades } from './barricades.js';
 import { shipAssets } from './ship-assets.js';
 import { vehicleAssets } from './vehicle-assets.js';
 import { colonyAssets } from './colony-assets.js';
@@ -6,6 +7,7 @@ import { floorMarkings } from './floor-markings.js';
 import { environmentAssets } from './environment-assets.js';
 // Footprints in metres; legacy schematic assets retain their original defaults.
 export const furniture = {
+  ...barricades,
   ...shipAssets,
   ...vehicleAssets,
   ...colonyAssets,

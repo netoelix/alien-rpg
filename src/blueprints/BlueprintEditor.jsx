@@ -1,4 +1,5 @@
 import { AlignmentControls } from './AlignmentControls.jsx';
+import { revealVentLayer } from './element-layer.js';
 import { ShipModulePanel, ShipPlacementPreview, ShipPortsOverlay } from './ShipModulePanel.jsx';
 import { isShipModule, placeShipModule } from './ship-modules.js';
 import {
@@ -183,7 +184,7 @@ export default function BlueprintEditor() {
   const visibleReferences = floorList(project).filter(
     (floor) => floor.id !== activeFloor(project) && referenceFloors.includes(floor.id),
   );
-  const [tool, setTool] = useState('room'),
+  const [activeTool, setTool] = useState('room'),
     [selected, setSelected] = useState(null);
   const [asset, setAsset] = useState('commandBench'),
     [moduleType, setModuleType] = useState('bridge');
@@ -194,6 +195,11 @@ export default function BlueprintEditor() {
 
   const [rotationPivot, setRotationPivot] = useState(null);
   const mode = project.mode;
+  const shipVent = isShip(project) && activeTool === 'vent';
+  const navalPanel = isShip(project) && activeTool === 'module';
+  // Keep selection gestures available while browsing or editing a ship module.
+  const tool = navalPanel ? 'select' : activeTool;
+  const panelTitle = navalPanel ? 'Módulos pré-fabricados' : toolNames[tool];
   const matchingAssets = useMemo(() => {
     const query = normalizeSearch(assetSearch);
     return Object.entries(assetNames).filter(
@@ -856,6 +862,13 @@ export default function BlueprintEditor() {
   }
   function changeTool(next) {
     if (!toolInMode(project, next)) return;
+    if (next === 'vent') {
+      if (tool !== 'vent') setLineWidth(pathPreset('vent').width);
+      const revealed = revealVentLayer(project);
+      if (revealed !== project && commit(revealed))
+        setMessage('Camada Ventilação exibida. Clique para marcar o caminho do duto.');
+    }
+    if (next === 'corridor' && tool !== 'corridor') setLineWidth(pathPreset('corridor').width);
     if (isColony(project) && next === 'corridor') {
       next = 'trace';
       setTraceStyle(pathPreset('path').style);
@@ -1333,11 +1346,18 @@ export default function BlueprintEditor() {
           <h2>
             {areaTools.includes(tool)
               ? 'Áreas'
-              : pathTools.includes(tool)
+              : pathTools.includes(tool) && !shipVent
                 ? 'Percursos'
-                : toolNames[tool]}
+                : panelTitle}
           </h2>
-          {pathTools.includes(tool) && (
+          {shipVent && (
+            <p role="status">
+              {!allowed('vent')
+                ? 'Mostre e desbloqueie a camada Ventilação para desenhar.'
+                : 'Clique para marcar o caminho do duto. Enter conclui e Escape cancela.'}
+            </p>
+          )}
+          {pathTools.includes(tool) && !shipVent && (
             <VisualChoices
               label="Desenhar percurso"
               kind="trace"
@@ -1458,7 +1478,7 @@ export default function BlueprintEditor() {
             <>
               {points.length > 0 && (
                 <div className="blueprint-path-actions">
-                  <button disabled={!canFinishDrawing(tool, points)} onClick={finish}>
+                  <button disabled={!canFinishDrawing(tool, points)} onClick={() => finish()}>
                     CONCLUIR TRAÇADO
                   </button>
                   {tool === 'vent' && (
@@ -1787,19 +1807,19 @@ export default function BlueprintEditor() {
             />
           )}
 
-          {isShip(project) && <ShipModulePanel
+          {navalPanel && <ShipModulePanel
             project={project} selected={selected}
             disabled={!!gesture || !!points.length || !!connectionPlacement || !!modulePlacement}
             onError={setMessage}
             onChange={(next)=>{if(commit(next)){setPastedGroup(null);setMessage('Módulo atualizado. Ctrl+Z desfaz.');}}}
             onPlace={(module)=>{
               setModuleGridOptions({rows:1,columns:1,gap:0});setModulePlacement(module);
-              setConnectionPlacement(null);setTool('select');setSelected(null);setPastedGroup(null);
+              setConnectionPlacement(null);setSelected(null);setPastedGroup(null);
               setRotationPivot(null);setCursor(null);
               setMessage('Posicione o módulo. Aproxime as entradas para encaixar; R gira.');
               svgRef.current?.focus({preventScroll:true});
             }}/>}
-          {!isColony(project) && (
+          {!isColony(project) && (!isShip(project) || navalPanel) && (
             <ModuleLibrary
               project={project}
               ids={pastedGroup?.ids || (selected ? [selected] : [])}
@@ -1826,7 +1846,7 @@ export default function BlueprintEditor() {
               .filter(
                 ([id]) =>
                   toolInMode(project, id) &&
-                  !['ellipse', 'polygon', 'floorRegion', 'vent', 'trace'].includes(id),
+                  (id === 'vent' ? isShip(project) : !['ellipse', 'polygon', 'floorRegion', 'trace'].includes(id)),
               )
               .map(([id, originalName]) => {
                 const name =
@@ -1838,7 +1858,7 @@ export default function BlueprintEditor() {
                       ? isColony(project)
                         ? 'Percursos externos'
                         : 'Percursos: corredores, dutos e traçados'
-                      : originalName;
+                      : id === 'module' && isShip(project) ? 'Módulos pré-fabricados' : originalName;
                 const shortcut = Object.keys(toolKeys)
                   .find((key) => toolKeys[key] === id)
                   ?.toUpperCase();
@@ -1852,26 +1872,23 @@ export default function BlueprintEditor() {
                       id === 'room'
                         ? areaTools.includes(tool)
                         : id === 'corridor'
-                          ? pathTools.includes(tool)
-                          : tool === id
+                          ? pathTools.includes(tool) && !shipVent
+                          : activeTool === id
                     }
                     onClick={() => {
                       if (id === 'corridor') {
-                        if (!pathTools.includes(tool)) {
-                          changeTool(id);
-                          setLineWidth(2);
-                        }
+                        if (!pathTools.includes(tool) || shipVent) changeTool(id);
                       } else changeTool(id);
                       svgRef.current?.focus();
                     }}
                   >
-                    <ToolIcon name={id} />
+                    <ToolIcon name={id === 'module' && isShip(project) ? 'shipModules' : id} />
                   </button>
                 );
               })}
           </div>
           <p className="blueprint-hint">
-            {toolNames[tool]} · {hints[tool]}
+            {panelTitle} · {navalPanel ? 'Escolha um módulo na biblioteca lateral. R gira e Escape cancela.' : hints[tool]}
           </p>
           <div className="blueprint-canvas-toolbar">
             <button
@@ -2678,7 +2695,7 @@ export default function BlueprintEditor() {
                       onChange={(value) => property('floorFinish', value)}
                     />
                   )}
-                  {['room','polygon','ellipse'].includes(selectedElement.kind) && <label>
+                  {['room','polygon','ellipse','corridor'].includes(selectedElement.kind) && <label>
                     Revestimento das paredes
                     <select value={selectedElement.wallLining || 'none'} onChange={e=>property('wallLining',e.target.value)}>
                       <option value="none">Sem revestimento</option>

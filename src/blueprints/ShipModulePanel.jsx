@@ -1,5 +1,6 @@
-import { ModuleThumbnail, ModulePlacementPreview } from './ModulePreview.jsx';
-import { shipTemplates, shipPlacement, shipPorts, shipConnections, editShipInterior, separateShipModule } from './ship-modules.js';
+import { ShipCatalog } from './ShipCatalog.jsx';
+import { ModulePlacementPreview } from './ModulePreview.jsx';
+import { shipPlacement, shipPorts, shipConnections, editShipInterior, separateShipModule } from './ship-modules.js';
 
 export function ShipModulePanel({project,selected,disabled,onPlace,onChange,onError}) {
   const element=project.elements.find(e=>e.id===selected);
@@ -10,11 +11,9 @@ export function ShipModulePanel({project,selected,disabled,onPlace,onChange,onEr
   function change(fn){try{onChange(fn());}catch(e){onError(e.message);}}
   return <section className="blueprint-ship-library" aria-label="Módulos de naves e estações">
     <h3>Naves e estações</h3>
-    <p>Kit industrial · pequeno / médio</p>
+
     <p className="blueprint-ship-hint">Escolha uma peça e aproxime as entradas. R gira; Escape cancela. Verde indica um encaixe alinhado. Entradas livres mantêm a porta estanque.</p>
-    <div className="blueprint-ship-cards">{shipTemplates.map(module=><button key={module.selectedId} disabled={disabled} onClick={()=>onPlace(module)}>
-      <ModuleThumbnail module={module}/><span>{module.name}</span>
-    </button>)}</div>
+    <ShipCatalog disabled={disabled} onPlace={onPlace}/>
     <p role="status">{project.elements.filter(e=>e.shipModule).length} módulos · {links.length} encaixes diretos · {ports.filter(p=>!linked.has(p.id)).length} entradas livres</p>
     {root&&<div className="blueprint-ship-controls">
       <strong>{root.name}</strong>

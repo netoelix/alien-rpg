@@ -3,6 +3,74 @@ const galley = (name, w, h, shapes) => ({ name, w, h, category: 'galley', shapes
 const engineering = (name, w, h, shapes) => ({ name, w, h, category: 'engineering', shapes });
 
 export const shipSystemsAssets = {
+  shipDockClamp: engineering('Garra de acoplamento · trilho telescópico', 1.65, 3.2, [
+    body('M6 9H31V4H69V9H94V95H6Z'),
+    rect(12,15,12,73,2),rect(76,15,12,73,2),
+    rect(32,10,36,78,3),rect(39,15,22,44,1),
+    ...[20,27,34,41,48].map(y=>line(`M40 ${y}h20`)),
+    body('M17 55H83V74H68V80H32V74H17Z'),
+    rect(25,60,50,8,1),line('M35 70H65M12 91H88'),
+    ...[18,82].flatMap(x=>[circle(x,20,3),circle(x,83,3)]),
+  ]),
+  shipChargePost: engineering('Estação de recarga · cabo enrolado', 1.4, 1.3, [
+    rect(3,3,94,44,5),rect(10,10,43,22,2),rect(62,10,26,22,2),
+    line('M15 15H47V26H15ZM22 15V26M29 15V26M36 15V26M66 17H84M66 22H84'),
+    rect(10,39,78,14,2),
+    line('M18 53C4 74 26 96 48 94S81 61 50 60S19 88 48 88S73 64 50 65S32 82 49 82S72 65 81 59'),
+    body('M73 59L84 52L95 70L84 77ZM87 75L92 72L97 81L92 84Z'),
+  ]),
+  shipToolCart: engineering('Carrinho de ferramentas · gavetas e chaves', 1.2, .78, [
+    rect(8,4,84,92,4),rect(2,19,6,62,2),rect(92,19,6,62,2),
+    rect(13,10,74,61,2),rect(17,77,66,12,2),line('M33 83H67M58 12V69'),
+    ...[24,44,60].map(y=>line(`M20 ${y-5}l4 5 -4 5h7l3 -4h17l5 4v-10l-5 4H30l-3 -4Z`)),
+    ...[21,40,59].map(y=>circle(72,y,6)),
+  ]),
+  shipFurnace: engineering('Incinerador naval · escotilha térmica', 3.55, 2.35, [
+    body('M3 15L12 3H88L97 15V84L88 96H12L3 84Z'),
+    rect(8, 18, 12, 60, 2), rect(80, 18, 12, 60, 2),
+    ...[24,32,40,48,56,64,72].map(y=>line(`M10 ${y}h8M82 ${y}h8`)),
+    {tag:'ellipse',cx:50,cy:43,rx:24,ry:36},
+    {tag:'ellipse',cx:50,cy:43,rx:20,ry:30},
+    ...[0,90,180,270].map(angle=>({
+      ...rect(47, 4, 6, 13, 1),
+      transform:`translate(50 43) scale(1 1.5) rotate(${angle}) scale(1 .66667) translate(-50 -43)`,
+    })),
+    line('M38 58L50 24L62 58ZM46 52q-3-4 0-9M50 52q-3-4 0-12M54 52q-3-4 0-9'),
+    rect(25,82,50,12,2),rect(33,85,34,6,1),
+  ]),
+  ashCassette: engineering('Coletor de cinzas · cassete selado', 1.2, 1.05, [
+    rect(4,4,92,92,6),rect(11,12,78,76,4),
+    rect(2,33,12,34,2),rect(86,33,12,34,2),
+    rect(32,40,36,20,3),line('M39 50H61M20 22H80M20 78H80'),
+    ...[23,35,47,59,71].map(x=>line(`M${x} 71l6 -7`)),
+  ]),
+  wasteSorter: engineering('Triagem de resíduos · esteira e separador', 4.3, 2, [
+    rect(2,22,96,56,3),rect(4,28,92,44,2),
+    ...[7,11,15,19,23,65,69,73,77,81,85,89,93].map(x=>line(`M${x} 29V71`)),
+    body('M26 5H59L64 16V84L59 95H26Z'),rect(29,10,30,80,2),
+    line('M30 12L36 31H52L58 12M30 88L36 69H52L58 88M36 31V69M52 31V69'),
+    ...[35,45,55,65].map(y=>line(`M36 ${y}h6l2 -4 2 4h6`)),
+    rect(68,8,21,14,1),line('M71 15H80M83 15H86M12 15H21L19 10M21 15L19 20'),
+  ]),
+  wasteBins: engineering('Resíduos · contentores de triagem', 2.1, 1, [
+    rect(1,4,98,92,3),
+    ...[4,36,68].flatMap(x=>[rect(x,10,28,78,3),rect(x+8,75,12,6,1),line(`M${x+3} 20h22`)]),
+    line('M11 58L18 32L25 58ZM43 34H57V60H43Z'),
+    {tag:'ellipse',cx:82,cy:47,rx:7,ry:14},
+  ]),
+  scrapBaler: engineering('Prensa de sucata · compactador industrial', 3.7, 2.25, [
+    rect(2,6,96,88,3),rect(6,13,88,74,2),
+    ...[23,63].flatMap(y=>[rect(8,y,29,14,2),rect(37,y+3,13,8),line(`M13 ${y}v14M32 ${y}v14`)]),
+    rect(49,16,7,68,1),rect(57,19,34,62,2),
+    line('M61 24L75 35L87 26M61 37L69 45L65 62L84 49L78 39L87 43M61 67L77 74L85 61'),
+    rect(19,42,19,16,1),line('M23 50H34L31 46M34 50L31 54'),
+    ...[12,33,66,86].map(x=>line(`M${x} 7v6M${x} 87v6`)),
+  ]),
+  scrapBundle: engineering('Fardo de metal compactado · cintas', 1.05, 1.25, [
+    body('M5 8L29 4L42 9L67 5L94 8L96 89L74 96L56 91L32 95L6 92Z'),
+    line('M9 16L38 24L48 13L86 26L74 34L53 27L38 41L14 32M9 56L33 48L57 61L90 45M12 80L42 62L66 79L90 63M35 85L49 76L63 87'),
+    rect(20,3,8,94,1),rect(71,3,8,94,1),rect(3,44,94,8,1),
+  ]),
   tiltKettle: galley('Caldeirão basculante', 1.5, 1.35, [
     rect(3, 13, 12, 74, 3),
     rect(85, 13, 12, 74, 3),

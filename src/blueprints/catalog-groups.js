@@ -32,8 +32,10 @@ export const catalogGroups = [
   {
     id: 'care',
     name: 'Ciência e proteção',
-    categories: ['laboratory', 'medical', 'security', 'detention'],
+    categories: ['laboratory', 'medical', 'security', 'barricades', 'detention'],
   },
+  { id: 'evidence', name: 'Horror e investigação', categories: ['horror', 'investigation'] },
+  { id: 'incidents', name: 'Avarias e sobrevivência', categories: ['damage', 'abandoned', 'survivors'] },
   { id: 'hive', name: 'Colmeia', categories: ['infestation'] },
   { id: 'outside', name: 'Exterior e paisagismo', categories: ['garden', 'exterior', 'agriculture'] },
   {
