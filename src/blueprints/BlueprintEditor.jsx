@@ -1,3 +1,4 @@
+import { BlueprintCanvas } from './BlueprintCanvas.jsx';
 import { supportsWallLining, wallLinings } from './wall-linings.js';
 import { variantSearch } from './asset-variants.js';
 import { AlignmentControls } from './AlignmentControls.jsx';
@@ -350,7 +351,8 @@ export default function BlueprintEditor() {
     const point = svgRef.current.createSVGPoint();
     point.x = event.clientX;
     point.y = event.clientY;
-    const p = point.matrixTransform(svgRef.current.getScreenCTM().inverse());
+    const matrix = svgRef.current.getScreenCTM();
+    const p = point.matrixTransform(matrix.inverse());
     const enabled = align && !event.altKey;
     const overflow =
       isColony(project) &&
@@ -386,7 +388,7 @@ export default function BlueprintEditor() {
       const excluded = gesture?.element ? pastedGroup?.ids || [gesture.element.id] : [];
       const moving =
         gesture?.kind === 'move' ? project.elements.filter((e) => excluded.includes(e.id)) : [];
-      const scale = Math.hypot(svgRef.current.getScreenCTM().a, svgRef.current.getScreenCTM().b);
+      const scale = Math.hypot(matrix.a, matrix.b);
       const match = snapToObjects(project, raw, {
         threshold: 8 / scale,
         excluded,
@@ -470,7 +472,9 @@ export default function BlueprintEditor() {
     setCursor(p);
     if (tool === 'pan' || event.button === 1 || event.button === 2 || spaceHeld) {
       svgRef.current.setPointerCapture(event.pointerId);
-      setGesture({ kind: 'pan', clientX: event.clientX, clientY: event.clientY, view });
+      const matrix = svgRef.current.getScreenCTM();
+      setGesture({ kind: 'pan', clientX: event.clientX, clientY: event.clientY, view,
+        scaleX: matrix.a, scaleY: matrix.d });
       return;
     }
     if (modulePlacement) {
@@ -741,15 +745,6 @@ export default function BlueprintEditor() {
   function move(event) {
     if (['move', 'destinationLabel'].includes(gesture?.kind) && !objectDragStarted(gesture, event))
       return;
-    if (gesture?.kind === 'pan') {
-      const matrix = svgRef.current.getScreenCTM();
-      setView({
-        ...gesture.view,
-        x: gesture.view.x - (event.clientX - gesture.clientX) / matrix.a,
-        y: gesture.view.y - (event.clientY - gesture.clientY) / matrix.d,
-      });
-      return;
-    }
     const p = location(event);
     setSnapGuides(pendingGuides.current);
     setCursor(p);
@@ -768,6 +763,10 @@ export default function BlueprintEditor() {
     if (svgRef.current.hasPointerCapture(event.pointerId))
       svgRef.current.releasePointerCapture(event.pointerId);
     if (['move', 'destinationLabel'].includes(gesture.kind) && !objectDragStarted(gesture, event)) {
+      setGesture(null);
+      return;
+    }
+    if (gesture.kind === 'pan') {
       setGesture(null);
       return;
     }
@@ -2113,10 +2112,14 @@ export default function BlueprintEditor() {
               ))}
             </div>
           )}
-          <svg
+          <BlueprintCanvas
             ref={svgRef}
             className={`blueprint-canvas ${gesture?.kind === 'pan' ? 'is-panning' : tool === 'pan' || spaceHeld ? 'can-pan' : ''}`}
-            viewBox={`${view.x} ${view.y} ${project.width / view.zoom} ${project.height / view.zoom}`}
+            view={view}
+            widthMeters={project.width}
+            heightMeters={project.height}
+            gesture={gesture}
+            onPanEnd={setView}
             role="application"
             aria-label="Planta editável. Escolha uma ferramenta e desenhe. Enter conclui traçado, Escape cancela, Delete remove seleção."
             tabIndex="0"
@@ -2449,7 +2452,7 @@ export default function BlueprintEditor() {
                 strokeDasharray=".3 .2"
               />
             )}
-          </svg>
+          </BlueprintCanvas>
           {gesture?.kind === 'rotateGroup' && (
             <output className="blueprint-transform-feedback">
               {groupRotationError || `Rotação da seleção: ${groupAngle}° · Shift: passos de 15°`} ·

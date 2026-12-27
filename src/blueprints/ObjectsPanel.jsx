@@ -28,7 +28,8 @@ export function ObjectsPanel({ project, selected, disabled, onChange, onSelect, 
   const [renaming, setRenaming] = useState(null);
   const [name, setName] = useState('');
   const [layer, setLayer] = useState('');
-  const items = project.elements.map((element, index) => ({
+  const [open, setOpen] = useState(false);
+  const items = (open ? project.elements : []).map((element, index) => ({
     element,
     title:
       element.name ||
@@ -46,8 +47,8 @@ export function ObjectsPanel({ project, selected, disabled, onChange, onSelect, 
       searchable(title + ' ' + (element.text || '')).includes(searchable(search)),
   );
   return (
-    <details className="blueprint-objects">
-      <summary>Objetos do pavimento ({items.length})</summary>
+    <details className="blueprint-objects" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Objetos do pavimento ({project.elements.length})</summary>
       <label>
         Buscar objeto
         <input
@@ -160,7 +161,7 @@ export function ObjectsPanel({ project, selected, disabled, onChange, onSelect, 
           );
         })}
       </ul>
-      {!filtered.length && <p>Nenhum objeto encontrado.</p>}
+      {open && !filtered.length && <p>Nenhum objeto encontrado.</p>}
     </details>
   );
 }

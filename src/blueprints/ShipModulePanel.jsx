@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ShipCatalog } from './ShipCatalog.jsx';
 import { ModulePlacementPreview } from './ModulePreview.jsx';
 import { shipPlacement, shipPorts, shipConnections, editShipInterior, separateShipModule } from './ship-modules.js';
@@ -35,7 +36,7 @@ export function ShipPlacementPreview({project,module,point,snap}) {
     </text>
   </g>;
 }
-export function ShipPortsOverlay({project}) {
+export const ShipPortsOverlay = memo(function ShipPortsOverlay({project}) {
   const used=new Set(shipConnections(project).flatMap(c=>[c.from,c.to]));
   return <g data-editor-only="true" pointerEvents="none">{shipPorts(project).map(p=><circle key={p.id} cx={p.x} cy={p.y} r=".22" fill={used.has(p.id)?'#78ebae':'#f1c46c'} stroke="#04120d" strokeWidth=".08"/>)}</g>;
-}
+});
