@@ -121,15 +121,9 @@ export const Drawing = memo(function Drawing({
     const p = getGeometry(e);
     return p ? `translate(${p.x} ${p.y}) rotate(${p.rotation})` : '';
   };
-  return (
-    <>
-      <rect
-        data-background="true"
-        width={project.width}
-        height={project.height}
-        fill={palette.background}
-      />
-      <AssetDefinitions elements={elements} prefix={assetPrefix} floor={palette.floor} />
+  // Reuse SVG masks and lined walls while equipment moves or labels change.
+  const masks = useMemo(
+    () => (
       <defs>
         <pattern
           id="blueprint-grid"
@@ -221,7 +215,7 @@ export const Drawing = memo(function Drawing({
             </g>
             {doors.map(
               (e) =>
-                doorPosition(e, elements) && (
+                doorPosition(e, wallElements) && (
                   <rect
                     key={e.id}
                     transform={position(e)}
@@ -256,7 +250,7 @@ export const Drawing = memo(function Drawing({
             ))}
           {doors.map(
             (door) =>
-              doorPosition(door, elements) && (
+              doorPosition(door, wallElements) && (
                 <rect
                   key={door.id}
                   transform={position(door)}
@@ -287,292 +281,342 @@ export const Drawing = memo(function Drawing({
           ) : null,
         )}
       </defs>
-      {grid && (
-        <rect
-          data-editor-only="true"
-          width={project.width}
-          height={project.height}
-          fill="url(#blueprint-grid)"
-        />
-      )}
-      {Object.keys(visualLayers).map((plane) => {
-        const items = byPlane.get(plane) || emptyPreview;
-        if (!items.length && plane !== 'floor' && plane !== 'annotations') return null;
-        return (
-          <Fragment key={plane}>
-            {visible('structure') && (
-              <g data-layer="structure" opacity={opacity('structure')}>
-                <g color={palette.floor}>
-                  {(plane === 'floor' ? structure : []).map((e) => (
-                    <Shape key={e.id} element={e} seamOverlap />
-                  ))}
-                </g>
-                {(plane === 'floor' ? structure : []).map((e) => (
-                  <FloorFinish key={'finish-' + e.id} element={e} ink={palette.ink} />
+    ),
+    [wallElements, project.width, project.height, gridStep, palette],
+  );
+  const structureOpacity = opacity('structure');
+  const wallArtwork = useMemo(() => {
+    const planes = new Set([...wallPlanes, ...doors.map(visualLayer)]);
+    return new Map(
+      [...planes].map((plane) => [
+        plane,
+        <g data-layer="structure" opacity={structureOpacity} pointerEvents="none">
+          {wallPlanes.includes(plane) && (
+            <rect
+              width={project.width}
+              height={project.height}
+              fill={palette.ink}
+              mask={'url(#blueprint-walls-' + plane + ')'}
+            />
+          )}
+          {structure
+            .filter((e) => visualLayer(e) === plane && e.wallLining)
+            .map((e) => (
+              <WallLining
+                key={e.id}
+                element={e}
+                elements={wallElements}
+                ink={palette.ink}
+                floor={palette.floor}
+              />
+            ))}
+          <g mask="url(#blueprint-section-cuts)" fill="none" stroke={palette.ink}>
+            <g mask="url(#blueprint-junction-outside)" fill={palette.ink} stroke="none">
+              {junctions
+                .filter((j) => plane === visualLayer(structureById.get(j.owner)))
+                .map((joint, index) => (
+                  <rect
+                    key={index}
+                    x={joint.x - joint.radius}
+                    y={joint.y - joint.radius}
+                    width={2 * joint.radius}
+                    height={2 * joint.radius}
+                  />
                 ))}
-                {items
-                  .filter((e) => e.kind === 'floorRegion')
-                  .map((e) => (
-                    <FloorRegion key={e.id} element={e} floor={palette.floor} ink={palette.ink} />
-                  ))}
-              </g>
-            )}
-            {interactive && (
-              <g data-editor-only="true">
-                {visible('structure') &&
-                  structure
-                    .filter((e) =>
-                      e.kind === 'partition' ? visualLayer(e) === plane : plane === 'floor',
-                    )
-                    .map((e) => (
-                      <g key={e.id} data-object={e.id} opacity="0" color="white">
-                        {e.kind === 'partition' ? (
-                          <polyline
-                            points={e.points.map((p) => p.x + ',' + p.y).join(' ')}
-                            fill="none"
-                            stroke="white"
-                            strokeWidth=".8"
+            </g>
+            {sharedStructure.map(
+              (element, index) =>
+                visualLayer(element) === plane && (
+                  <g
+                    key={element.id}
+                    mask={
+                      element.walls?.length ? 'url(#blueprint-outside-' + index + ')' : undefined
+                    }
+                    strokeLinejoin="round"
+                    strokeLinecap="butt"
+                  >
+                    {transitions[index].map((joint, jointIndex) => (
+                      <rect
+                        key={`transition-${jointIndex}`}
+                        x={joint.x - joint.radius}
+                        y={joint.y - joint.radius}
+                        width={2 * joint.radius}
+                        height={2 * joint.radius}
+                        fill={palette.ink}
+                        stroke="none"
+                      />
+                    ))}
+                    {runs[index].map((run, runIndex) => (
+                      <g key={runIndex}>
+                        <path
+                          d={run.d}
+                          strokeWidth={
+                            (element.kind === 'partition' ? 1 : 2) * wallWidths[run.type]
+                          }
+                        />
+                        {run.type === 'hull' && (
+                          <>
+                            <path
+                              d={run.d}
+                              stroke={palette.floor}
+                              strokeWidth={element.kind === 'partition' ? 0.475 : 0.95}
+                            />
+                            <path
+                              d={run.d}
+                              strokeWidth={element.kind === 'partition' ? 0.14 : 0.28}
+                            />
+                          </>
+                        )}
+                        {run.type === 'rock' && (
+                          <RockWall
+                            run={run}
+                            partition={element.kind === 'partition'}
+                            floor={palette.floor}
                           />
-                        ) : (
-                          <Shape element={e} />
+                        )}
+                        {run.type === 'glass' && (
+                          <path
+                            d={run.d}
+                            stroke={palette.accent}
+                            strokeWidth={element.kind === 'partition' ? 0.2 : 0.4}
+                            strokeDasharray=".3 .2"
+                          />
                         )}
                       </g>
                     ))}
-                {visible('structure') &&
-                  items
+                  </g>
+                ),
+            )}
+          </g>
+          {doors
+            .filter((e) => visualLayer(e) === plane)
+            .map((door) => {
+              const geometry = getGeometry(door);
+              if (!geometry) return null;
+              const reach = geometry.depth / 2 + 0.03;
+              return (
+                <rect
+                  key={`threshold-${door.id}`}
+                  transform={position(door)}
+                  x={-door.width / 2}
+                  y={geometry.floorSide > 0 ? 0 : -reach}
+                  width={door.width}
+                  height={reach}
+                  fill={palette.floor}
+                />
+              );
+            })}
+        </g>,
+      ]),
+    );
+  }, [wallElements, project.width, project.height, palette, structureOpacity]);
+  // Dimension handles are drawn in their own layer. Other selections only affect the overlay.
+  const selectedDimension =
+    interactive && elements.some((e) => e.id === selected && e.kind === 'dimension')
+      ? selected
+      : null;
+  const artwork = useMemo(
+    () => (
+      <>
+        <rect
+          data-background="true"
+          width={project.width}
+          height={project.height}
+          fill={palette.background}
+        />
+        <AssetDefinitions elements={elements} prefix={assetPrefix} floor={palette.floor} />
+        {masks}
+        {grid && (
+          <rect
+            data-editor-only="true"
+            width={project.width}
+            height={project.height}
+            fill="url(#blueprint-grid)"
+          />
+        )}
+        {Object.keys(visualLayers).map((plane) => {
+          const items = byPlane.get(plane) || emptyPreview;
+          if (!items.length && plane !== 'floor' && plane !== 'annotations') return null;
+          return (
+            <Fragment key={plane}>
+              {visible('structure') && (
+                <g data-layer="structure" opacity={opacity('structure')}>
+                  <g color={palette.floor}>
+                    {(plane === 'floor' ? structure : []).map((e) => (
+                      <Shape key={e.id} element={e} seamOverlap />
+                    ))}
+                  </g>
+                  {(plane === 'floor' ? structure : []).map((e) => (
+                    <FloorFinish key={'finish-' + e.id} element={e} ink={palette.ink} />
+                  ))}
+                  {items
                     .filter((e) => e.kind === 'floorRegion')
                     .map((e) => (
-                      <g key={e.id} data-object={e.id} opacity="0">
-                        <Shape element={e} />
-                      </g>
-                    ))}
-              </g>
-            )}
-            {visible('equipment') && (
-              <g data-layer="equipment" opacity={opacity('equipment')}>
-                <CirculationNetwork elements={items} floor={palette.floor} ink={palette.ink} />
-                <g stroke={palette.ink} color={palette.ink}>
-                  {items
-                    .filter((e) => e.kind === 'trace' && !isCirculation(e))
-                    .map((e) => (
-                      <g key={e.id} data-object={e.id}>
-                        <Trace
-                          element={e}
-                          floor={palette.floor}
-                          cutouts={reliefCutouts}
-                          fences={fences}
-                        />
-                      </g>
+                      <FloorRegion key={e.id} element={e} floor={palette.floor} ink={palette.ink} />
                     ))}
                 </g>
-                {items
-                  .filter((e) => e.kind === 'asset')
-                  .sort((a, b) => assetOrder(a) - assetOrder(b))
-                  .map((e) => (
-                    <DrawingAsset key={e.id} element={e} prefix={assetPrefix} palette={palette} />
-                  ))}
-              </g>
-            )}
-            {visible('structure') &&
-              (wallPlanes.includes(plane) || items.some((e) => e.kind === 'door')) && (
-                <g data-layer="structure" opacity={opacity('structure')} pointerEvents="none">
-                  {wallPlanes.includes(plane) && (
-                    <rect
-                      width={project.width}
-                      height={project.height}
-                      fill={palette.ink}
-                      mask={'url(#blueprint-walls-' + plane + ')'}
-                    />
-                  )}
-                  {structure.filter(e=>visualLayer(e)===plane&&e.wallLining).map(e=><WallLining key={e.id} element={e} elements={elements} ink={palette.ink} floor={palette.floor}/>)}
-                  <g mask="url(#blueprint-section-cuts)" fill="none" stroke={palette.ink}>
-                    <g mask="url(#blueprint-junction-outside)" fill={palette.ink} stroke="none">
-                      {junctions
-                        .filter((j) => plane === visualLayer(structureById.get(j.owner)))
-                        .map((joint, index) => (
-                          <rect
-                            key={index}
-                            x={joint.x - joint.radius}
-                            y={joint.y - joint.radius}
-                            width={2 * joint.radius}
-                            height={2 * joint.radius}
+              )}
+              {interactive && (
+                <g data-editor-only="true">
+                  {visible('structure') &&
+                    structure
+                      .filter((e) =>
+                        e.kind === 'partition' ? visualLayer(e) === plane : plane === 'floor',
+                      )
+                      .map((e) => (
+                        <g key={e.id} data-object={e.id} opacity="0" color="white">
+                          {e.kind === 'partition' ? (
+                            <polyline
+                              points={e.points.map((p) => p.x + ',' + p.y).join(' ')}
+                              fill="none"
+                              stroke="white"
+                              strokeWidth=".8"
+                            />
+                          ) : (
+                            <Shape element={e} />
+                          )}
+                        </g>
+                      ))}
+                  {visible('structure') &&
+                    items
+                      .filter((e) => e.kind === 'floorRegion')
+                      .map((e) => (
+                        <g key={e.id} data-object={e.id} opacity="0">
+                          <Shape element={e} />
+                        </g>
+                      ))}
+                </g>
+              )}
+              {visible('equipment') && (
+                <g data-layer="equipment" opacity={opacity('equipment')}>
+                  <CirculationNetwork elements={items} floor={palette.floor} ink={palette.ink} />
+                  <g stroke={palette.ink} color={palette.ink}>
+                    {items
+                      .filter((e) => e.kind === 'trace' && !isCirculation(e))
+                      .map((e) => (
+                        <g key={e.id} data-object={e.id}>
+                          <Trace
+                            element={e}
+                            floor={palette.floor}
+                            cutouts={reliefCutouts}
+                            fences={fences}
                           />
-                        ))}
-                    </g>
-                    {sharedStructure.map(
-                      (element, index) =>
-                        visualLayer(element) === plane && (
-                          <g
-                            key={element.id}
-                            mask={
-                              element.walls?.length
-                                ? 'url(#blueprint-outside-' + index + ')'
-                                : undefined
-                            }
-                            strokeLinejoin="round"
-                            strokeLinecap="butt"
-                          >
-                            {transitions[index].map((joint, jointIndex) => (
-                              <rect
-                                key={`transition-${jointIndex}`}
-                                x={joint.x - joint.radius}
-                                y={joint.y - joint.radius}
-                                width={2 * joint.radius}
-                                height={2 * joint.radius}
-                                fill={palette.ink}
-                                stroke="none"
-                              />
-                            ))}
-                            {runs[index].map((run, runIndex) => (
-                              <g key={runIndex}>
-                                <path
-                                  d={run.d}
-                                  strokeWidth={
-                                    (element.kind === 'partition' ? 1 : 2) * wallWidths[run.type]
-                                  }
-                                />
-                                {run.type === 'hull' && (
-                                  <>
-                                    <path
-                                      d={run.d}
-                                      stroke={palette.floor}
-                                      strokeWidth={element.kind === 'partition' ? 0.475 : 0.95}
-                                    />
-                                    <path
-                                      d={run.d}
-                                      strokeWidth={element.kind === 'partition' ? 0.14 : 0.28}
-                                    />
-                                  </>
-                                )}
-                                {run.type === 'rock' && (
-                                  <RockWall
-                                    run={run}
-                                    partition={element.kind === 'partition'}
-                                    floor={palette.floor}
-                                  />
-                                )}
-                                {run.type === 'glass' && (
-                                  <path
-                                    d={run.d}
-                                    stroke={palette.accent}
-                                    strokeWidth={element.kind === 'partition' ? 0.2 : 0.4}
-                                    strokeDasharray=".3 .2"
-                                  />
-                                )}
-                              </g>
-                            ))}
+                        </g>
+                      ))}
+                  </g>
+                  {items
+                    .filter((e) => e.kind === 'asset')
+                    .sort((a, b) => assetOrder(a) - assetOrder(b))
+                    .map((e) => (
+                      <DrawingAsset key={e.id} element={e} prefix={assetPrefix} palette={palette} />
+                    ))}
+                </g>
+              )}
+              {visible('structure') && wallArtwork.get(plane)}
+              {visible('doors') && (
+                <g
+                  data-layer="doors"
+                  opacity={opacity('doors')}
+                  stroke={palette.accent}
+                  fill="none"
+                  strokeWidth=".12"
+                >
+                  {items
+                    .filter((e) => e.kind === 'door' && !redundantDoors.has(e.id))
+                    .map(
+                      (e) =>
+                        doorPosition(e, elements) && (
+                          <g key={e.id} data-object={e.id} transform={position(e)}>
+                            <OpeningSymbol
+                              type={e.openingType}
+                              width={e.width}
+                              depth={getGeometry(e).frameDepth}
+                              stroke={isWindow(e.openingType) ? palette.ink : palette.accent}
+                            />
+                            <rect
+                              x={-e.width / 2}
+                              y={-getGeometry(e).frameDepth}
+                              width={e.width}
+                              height={2 * getGeometry(e).frameDepth}
+                              fill="transparent"
+                              stroke="none"
+                            />
                           </g>
                         ),
                     )}
-                  </g>
-                  {doors
-                    .filter((e) => visualLayer(e) === plane)
-                    .map((door) => {
-                      const geometry = getGeometry(door);
-                      if (!geometry) return null;
-                      const reach = geometry.depth / 2 + 0.03;
-                      return (
-                        <rect
-                          key={`threshold-${door.id}`}
-                          transform={position(door)}
-                          x={-door.width / 2}
-                          y={geometry.floorSide > 0 ? 0 : -reach}
-                          width={door.width}
-                          height={reach}
-                          fill={palette.floor}
-                        />
-                      );
-                    })}
                 </g>
               )}
-            {visible('doors') && (
-              <g
-                data-layer="doors"
-                opacity={opacity('doors')}
-                stroke={palette.accent}
-                fill="none"
-                strokeWidth=".12"
-              >
-                {items
-                  .filter((e) => e.kind === 'door' && !redundantDoors.has(e.id))
-                  .map(
-                    (e) =>
-                      doorPosition(e, elements) && (
-                        <g key={e.id} data-object={e.id} transform={position(e)}>
-                          <OpeningSymbol
-                            type={e.openingType}
-                            width={e.width}
-                            depth={getGeometry(e).frameDepth}
-                            stroke={isWindow(e.openingType) ? palette.ink : palette.accent}
-                          />
-                          <rect
-                            x={-e.width / 2}
-                            y={-getGeometry(e).frameDepth}
-                            width={e.width}
-                            height={2 * getGeometry(e).frameDepth}
-                            fill="transparent"
-                            stroke="none"
-                          />
-                        </g>
-                      ),
-                  )}
-              </g>
-            )}
-            {plane === 'annotations' && visible('equipment') && (
-              <g data-layer="equipment" opacity={opacity('equipment')}>
-                <StairDestinationLabels
-                  project={project}
-                  elements={elements}
-                  ink={palette.accent}
-                  background={palette.background}
-                />
-              </g>
-            )}
-            {items.some((e) => e.kind === 'vent') && visible('vents') && (
-              <g data-layer="vents" opacity={opacity('vents')} fill="none" stroke={palette.accent}>
-                <VentilationNetwork
-                  elements={ventElements}
-                  displayedVents={items.filter((e) => e.kind === 'vent')}
-                  floor={palette.floor}
-                  contextual
-                  width={project.width}
-                  height={project.height}
-                />
-              </g>
-            )}
-            {plane === 'annotations' && visible('vents') && (
-              <g data-layer="vents" opacity={opacity('vents')}>
-                <VentDestinationLabels project={project} elements={elements} ink={palette.accent} />
-              </g>
-            )}
-            {visible('labels') && (
-              <g
-                data-layer="labels"
-                opacity={opacity('labels')}
-                fill={palette.ink}
-                fontFamily="monospace"
-              >
-                {items
-                  .filter((e) => e.kind === 'dimension')
-                  .map((e) => (
-                    <Dimension
-                      key={e.id}
-                      element={e}
-                      editable={interactive && e.id === selected}
-                      data-object={e.id}
-                      color={palette.ink}
-                    />
-                  ))}
-                {items
-                  .filter((e) => e.kind === 'label')
-                  .map((e) => (
-                    <LabelText key={e.id} data-object={e.id} element={e} />
-                  ))}
-              </g>
-            )}
-          </Fragment>
-        );
-      })}
+              {plane === 'annotations' && visible('equipment') && (
+                <g data-layer="equipment" opacity={opacity('equipment')}>
+                  <StairDestinationLabels
+                    project={project}
+                    elements={elements}
+                    ink={palette.accent}
+                    background={palette.background}
+                  />
+                </g>
+              )}
+              {items.some((e) => e.kind === 'vent') && visible('vents') && (
+                <g
+                  data-layer="vents"
+                  opacity={opacity('vents')}
+                  fill="none"
+                  stroke={palette.accent}
+                >
+                  <VentilationNetwork
+                    elements={ventElements}
+                    displayedVents={items.filter((e) => e.kind === 'vent')}
+                    floor={palette.floor}
+                    contextual
+                    width={project.width}
+                    height={project.height}
+                  />
+                </g>
+              )}
+              {plane === 'annotations' && visible('vents') && (
+                <g data-layer="vents" opacity={opacity('vents')}>
+                  <VentDestinationLabels
+                    project={project}
+                    elements={elements}
+                    ink={palette.accent}
+                  />
+                </g>
+              )}
+              {visible('labels') && (
+                <g
+                  data-layer="labels"
+                  opacity={opacity('labels')}
+                  fill={palette.ink}
+                  fontFamily="monospace"
+                >
+                  {items
+                    .filter((e) => e.kind === 'dimension')
+                    .map((e) => (
+                      <Dimension
+                        key={e.id}
+                        element={e}
+                        editable={e.id === selectedDimension}
+                        data-object={e.id}
+                        color={palette.ink}
+                      />
+                    ))}
+                  {items
+                    .filter((e) => e.kind === 'label')
+                    .map((e) => (
+                      <LabelText key={e.id} data-object={e.id} element={e} />
+                    ))}
+                </g>
+              )}
+            </Fragment>
+          );
+        })}
+      </>
+    ),
+    [project, elements, grid, masks, wallArtwork, interactive, selectedDimension, assetPrefix],
+  );
+  return (
+    <>
+      {artwork}
       {interactive && (
         <g data-editor-only="true">
           {elements
