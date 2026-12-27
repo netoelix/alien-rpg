@@ -1,5 +1,5 @@
+import { coords } from './plan-shapes.js';
 import { traceGeometry } from './trace-geometry.js';
-const coords = (p) => p.map((v) => `${v.x},${v.y}`).join(' ');
 export function IndustrialTrace({ element, floor, fences = [] }) {
   const defaults = { belt: 0.3, rollerBelt: 0.25, coveredBelt: 1 };
   const g = traceGeometry({
@@ -111,4 +111,3 @@ export function IndustrialTrace({ element, floor, fences = [] }) {
     </g>
   );
 }
-

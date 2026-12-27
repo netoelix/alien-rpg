@@ -1,10 +1,8 @@
+import { rect, line, circle } from './plan-shapes.js';
 import { colonyInfrastructure } from './colony-infrastructure.js';
 import { colonyAgriculture } from './colony-agriculture.js';
 import { colonyLivestock } from './colony-livestock.js';
 // External silhouettes in normalized coordinates; footprints are metres.
-const rect = (x, y, width, height, rx = 0) => ({ tag: 'rect', x, y, width, height, rx });
-const line = (d) => ({ tag: 'path', d, fill: 'none' });
-const circle = (cx, cy, r) => ({ tag: 'circle', cx, cy, r });
 const ribs = (x, y, w, h, count) =>
   Array.from({ length: count }, (_, i) =>
     line('M' + (x + (i * w) / (count - 1)) + ' ' + y + 'v' + h),
@@ -111,5 +109,4 @@ export const settlementAssets = {
     ]),
   ),
 };
-
 

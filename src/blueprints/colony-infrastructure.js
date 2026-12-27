@@ -1,5 +1,5 @@
 import { line, rect, circle } from './plan-shapes.js';
-import { building, heavy, fine, plate, pipe, grille } from './colony-architecture.js';
+import { canopy, building, heavy, fine, plate, pipe, grille } from './colony-architecture.js';
 
 // Civil roofs keep only structure and access. Plant machinery is part of the
 // industrial process; optional roof fans, skylights and dishes stay in the accessories.
@@ -11,10 +11,7 @@ const pod = (x, y, w, h) => [
     `M${x + 5} ${y + 2}H${x + w - 5}L${x + w - 2} ${y + 5}V${y + h - 5}L${x + w - 5} ${y + h - 2}H${x + 5}L${x + 2} ${y + h - 5}V${y + 5}Z`,
   ),
 ];
-const canopy = (x, y, w, h = 8) => [
-  ...plate(x, y, w, h),
-  fine(`M${x + 3} ${y + 2}v${h - 4}M${x + w - 3} ${y + 2}v${h - 4}`),
-];
+
 const mark = (x, y, size = 10) => [
   { ...line(`M${x - size / 2} ${y}h${size}M${x} ${y - size / 2}v${size}`), strokeWidth: 1.7 },
 ];
@@ -230,4 +227,3 @@ export const colonyInfrastructure = {
     ...canopy(1, 35, 11, 28),
   ]),
 };
-

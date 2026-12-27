@@ -48,7 +48,7 @@ export function floorContours(elements) {
 
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
 const sub = (a, b) => a.map((v, i) => v - b[i]);
-const at = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+export const interpolateVector = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 function inside(point, edges) {
   let result = false;
   for (const [a, b] of edges) {
@@ -90,7 +90,7 @@ export function joinedBoundaryPieces(a, b, elements, contours = floorContours(el
   const pieces = [];
   for (let i = 1; i < cuts.length; i++) {
     if (cuts[i] - cuts[i - 1] < 1e-9) continue;
-    const middle = at(a, b, (cuts[i] + cuts[i - 1]) / 2);
+    const middle = interpolateVector(a, b, (cuts[i] + cuts[i - 1]) / 2);
     const epsilon = Math.min(1e-6, (length * (cuts[i] - cuts[i - 1])) / 10);
     const normal = [(-direction[1] / length) * epsilon, (direction[0] / length) * epsilon];
     const left = middle.map((v, j) => v + normal[j]),
@@ -100,7 +100,7 @@ export function joinedBoundaryPieces(a, b, elements, contours = floorContours(el
       contours.some((edges) => inside(right, edges))
     )
       continue;
-    pieces.push({ a: at(a, b, cuts[i - 1]), b: at(a, b, cuts[i]) });
+    pieces.push({ a: interpolateVector(a, b, cuts[i - 1]), b: interpolateVector(a, b, cuts[i]) });
   }
   return pieces;
 }

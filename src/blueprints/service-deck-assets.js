@@ -1,6 +1,7 @@
+import { assetFamily } from './asset-factory.js';
 import { rect, line, body, circle } from './plan-shapes.js';
-const workshop = (name, w, h, shapes) => ({ name, w, h, category: 'workshop', shapes });
-const medical = (name, w, h, shapes) => ({ name, w, h, category: 'medical', shapes });
+const workshop = assetFamily('workshop');
+const medical = assetFamily('medical');
 
 // Each pod has a padded headrest, viewing panel and a pair of lid latches.
 const pod = (x) => [

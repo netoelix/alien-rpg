@@ -3,16 +3,19 @@ import { wallSegments, doorPosition } from './model.js';
 import { Shape } from './FloorShape.jsx';
 import { wallWidths } from './wall-geometry.js';
 import { corridorOutline,insetLoop,loopPath,loopSamples,liningRayDepth } from './wall-lining-geometry.js';
+import { validWallLining, wallLinings } from './wall-linings.js';
+
 export function WallLining({element,elements,ink,floor}) {
  const id=useId().replace(/:/g,'');
- if (!element.wallLining || element.wallLining==='none' || !['room','polygon','ellipse','corridor'].includes(element.kind)) return null;
+ if (!validWallLining(element.kind, element.wallLining) || element.wallLining === 'none') return null;
+ const profile = wallLinings[element.wallLining];
  const corridor=element.kind==="corridor";
  const edges=wallSegments(element);
  if(!edges.length)return null;
  const points=corridor?corridorOutline(element):edges.map(e=>e[0]);
  if(points.length<3)return null;
  const base=Math.max(.2,...(element.walls||[]).map(w=>wallWidths[w.type]||0));
- const depth=Math.min(base+(element.wallLining==='servers'?.6:.32),corridor?element.width*.4:Infinity);
+ const depth=Math.min(base+(profile.depth ?? .32),corridor?element.width*.4:Infinity);
  if(depth<=base+.03)return null;
  const outer=insetLoop(points,base),inner=insetLoop(points,depth);
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
@@ -32,6 +35,7 @@ export function WallLining({element,elements,ink,floor}) {
  }
  const lerp=(loop,{edge,t})=>{const a=loop[edge],b=loop[(edge+1)%loop.length];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
  const style=element.wallLining;
+
  return <g pointerEvents="none">
   <defs>
    <clipPath id={id+'clip'}>{corridor?<path d={loopPath(points)}/>:<Shape element={element}/>}</clipPath>
@@ -47,10 +51,19 @@ export function WallLining({element,elements,ink,floor}) {
    <path d={loopPath(inner)} strokeWidth={.045}/>
    <path d={loopPath(outer)} strokeWidth={.035}/>
    {(style==='technical'?[base+.08,base+.16,base+.24]:['ducts','servers'].includes(style)?[base+.06,depth-.06]:[]).map(d=><path key={d} d={loopPath(insetLoop(points,Math.min(d,depth)))} strokeWidth={style==='technical'?.045:.025}/>)}
-   {loopSamples(points,style==='technical'?1.2:style==='padded'?.65:.9).map((sample,i)=>{
+   {profile.rails?.map(fraction=><path key={fraction}
+     d={loopPath(insetLoop(points,base+(depth-base)*fraction))}
+     strokeDasharray={style==='weathered'?'.45 .2 .13 .32':style==='retail'?'.72 .12':undefined}
+     strokeWidth={style==='retail'?.085:.025}/>)}
+   {loopSamples(points,profile.pitch).map((sample,i)=>{
     const a=lerp(outer,sample),b=lerp(inner,sample);
     return <g key={i}>
       <path d={'M'+a.join(' ')+'L'+b.join(' ')} strokeWidth={style==='padded'?.045:.035}/>
+      {profile.rails && <g transform={'translate('+a.join(' ')+') rotate('+Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+')'}>
+        {style==='concrete'&&[-.1,.1].map(y=><circle key={y} cx=".15" cy={y} r=".032"/>)}
+        {style==='weathered'&&<path d={i%2?'M.04 0l.1 .12-.04 .09 .16 .14':'M.26 0l-.15 -.14 .09 -.08 -.14 -.1'}/>}
+        {['heavy','panoramic','retail','residential'].includes(style)&&<rect x=".01" y="-.045" width={Math.hypot(b[1]-a[1],b[0]-a[0])} height=".09" rx=".02" fill={floor}/>}
+      </g>}
       {style==='servers'&&[.25,.45,.65,.8].map(t=><circle key={t} cx={a[0]+(b[0]-a[0])*t} cy={a[1]+(b[1]-a[1])*t} r={.035}/>)}
     </g>;
    })}

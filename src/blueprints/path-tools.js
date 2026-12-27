@@ -13,11 +13,13 @@ export const pathChoices = [
   ['belt', 'Esteira transportadora'],
   ['rollerBelt', 'Transportador de roletes'],
   ['coveredBelt', 'Esteira coberta'],
-  ['channel', 'Canaleta'],
+  ['channel', 'Canaleta com tampas'],
   ['gratedChannel', 'Canaleta gradeada'],
   ['hazardLine', 'Faixa de segurança'],
   ['walkwayLine', 'Faixa de circulação'],
   ['bootTrail', 'Trilha de pegadas'],
+  ['alienTrail', 'Pegadas alienígenas'],
+  ['guardRail', 'Guarda-corpo'],
   ['bloodDrag', 'Sangue · arrasto'],
   ['river', 'Rio'],
   ['talus', 'Talude'],
@@ -25,6 +27,9 @@ export const pathChoices = [
   ['canyon', 'Cânion'],
   ['ledge', 'Borda de desnível'],
 ];
+export const traceChoices = pathChoices.filter(([id]) => !['corridor', 'vent'].includes(id));
+export const isTraceType = value => traceChoices.some(([id]) => id === value);
+
 export function pathPreset(value) {
   if (!pathChoices.some(([id]) => id === value)) throw new Error('Percurso desconhecido.');
   const widths = {
@@ -47,6 +52,8 @@ export function pathPreset(value) {
     walkwayLine: 1.2,
     bootTrail: 0.5,
     bloodDrag: 0.75,
+    alienTrail: 0.75,
+    guardRail: 0.3,
     river: 3,
     ledge: 1,
     talus: 4,
@@ -54,7 +61,7 @@ export function pathPreset(value) {
     canyon: 8,
   };
   return {
-    tool: ['corridor', 'vent'].includes(value) ? value : 'trace',
+    tool: isTraceType(value) ? 'trace' : value,
     width: widths[value],
     style: { traceType: value, rounded: value !== 'fence', side: 1 },
   };

@@ -3,12 +3,11 @@ import { redundantShipDoors } from '../ship-modules.js';
 import { persistentWallStructure, sharedWallStructures } from '../shared-walls.js';
 import { wallRuns, corridorCorners, openingGeometry } from '../wall-geometry.js';
 import { isWindow } from '../opening-types.js';
-import { joinedBoundaryPieces, floorContours } from './union.js';
+import { joinedBoundaryPieces, floorContours, interpolateVector as lerp } from './union.js';
 import { centerWallBarriers } from './wall-center.js';
 import { fenceBarriers } from '../fence-geometry.js';
 
 const EPS = 1e-8;
-const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 // Segment/rectangle clipping in the opening's local coordinates.
 function openingInterval(a, b, opening) {
   const g = opening.geometry,

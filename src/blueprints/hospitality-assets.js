@@ -1,15 +1,5 @@
+import { filledRect as R, filledCircle as C, path as P } from './plan-shapes.js';
 // Metre-authored top views. Solid furniture inherits the map floor; glazing uses open strokes.
-const R = (x, y, width, height, rx = 0, fill) => ({
-  tag: 'rect',
-  x,
-  y,
-  width,
-  height,
-  rx,
-  ...(fill ? { fill } : {}),
-});
-const C = (cx, cy, r, fill) => ({ tag: 'circle', cx, cy, r, ...(fill ? { fill } : {}) });
-const P = (d, fill = 'none') => ({ tag: 'path', d, fill });
 const seat = (x, y, w = 0.5, h = 0.55, facing = 'down') => [
   R(x, y, w, h, 0.08),
   R(x + 0.03, facing === 'up' ? y + h - 0.14 : y + 0.02, w - 0.06, 0.12, 0.04),

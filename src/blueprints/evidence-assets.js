@@ -1,15 +1,14 @@
+import { symbolFamily as entry } from './asset-factory.js';
 import { rect as r, line as l, body as b, circle as c } from './plan-shapes.js';
 
-const entry =
-  (category) =>
-  (name, w, h, ...shapes) => ({ category, name, w, h, shapes });
+import { alienPrint } from './trail-symbol.js';
 const horror = entry('horror'),
   clue = entry('investigation');
 const stain = (d, fill = '#c35349') => ({ ...b(d), fill, stroke: 'none' });
 const drop = (x, y, radius) => ({ ...c(x, y, radius), fill: '#c35349', stroke: 'none' });
 const track = (x, y, angle) => ({
   ...stain(
-    'M-4 9 Q-8 4 -5 -2 L-10 -13 L-3 -7 L0 -19 L3 -6 L10 -12 L5 0 Q7 6 2 10 L0 15Z',
+    alienPrint,
     'currentColor',
   ),
   transform: `translate(${x} ${y}) rotate(${angle})`,
@@ -157,3 +156,4 @@ export const evidenceAssets = {
     ...[24, 34, 44, 54, 64, 74].map((x) => r(x, 72, 4, 17)),
   ),
 };
+

@@ -1,5 +1,6 @@
+import { assetFamily } from './asset-factory.js';
 import { rect as r, line as l, body as b, circle as c } from './plan-shapes.js';
-const part = (name, w, h, shapes) => ({ name, w, h, category: 'engineering', shapes });
+const part = assetFamily('engineering');
 export const outpostEngineering = {
   flywheelBank: part('Banco de volantes de inércia', 3, 1.25, [
     r(5, 36, 90, 25, 3),

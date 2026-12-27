@@ -15,7 +15,7 @@ export function LevelFurniture({ type, w = levelAssets[type]?.w, h = levelAssets
             <>
               <defs>
                 <pattern id={id} width=".25" height=".25" patternUnits="userSpaceOnUse">
-                  <path d="M0 .25V0H.25" fill="none" strokeWidth=".018" strokeOpacity=".4" />
+                  <path d="M.125 0V.25M0 .125H.25" fill="none" strokeWidth=".022" strokeOpacity=".7" />
                 </pattern>
               </defs>
               <rect

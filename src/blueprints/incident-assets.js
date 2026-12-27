@@ -1,7 +1,5 @@
+import { symbolFamily as group } from './asset-factory.js';
 import { rect as r, line as l, body as b, circle as c } from './plan-shapes.js';
-const group =
-  (category) =>
-  (name, w, h, ...shapes) => ({ category, name, w, h, shapes });
 const damage = group('damage'),
   abandoned = group('abandoned'),
   survivors = group('survivors');

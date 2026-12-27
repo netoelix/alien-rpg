@@ -1,4 +1,4 @@
-const coords = (points) => points.map((p) => p.x + ',' + p.y).join(' ');
+import { coords } from './plan-shapes.js';
 // Shared construction for the modular asset and the drawable rail tool.
 export function RailTrack({ geometry, gauge, floor = '#102c24', sleeperDepth = (gauge * 2) / 9 }) {
   const thickness = gauge / 9,

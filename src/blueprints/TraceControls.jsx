@@ -1,3 +1,4 @@
+import { traceChoices } from './path-tools.js';
 import { HelpHint } from './HelpHint.jsx';
 import { NumberField } from './NumberField.jsx';
 import { OptionButtons } from './OptionButtons.jsx';
@@ -15,28 +16,7 @@ export function TraceControls({ value, onChange, showType = true, colony = false
           kind="trace"
           value={value.traceType || 'rail'}
           onChange={(type) => onChange('traceType', type)}
-          options={[
-            ...Object.entries(circulationTypes),
-            ['hazardLine', 'Faixa de segurança'],
-            ['walkwayLine', 'Faixa de circulação'],
-            ['bootTrail', 'Trilha de pegadas'],
-            ['bloodDrag', 'Sangue · arrasto'],
-            ['river', 'Rio'],
-            ['pipe', 'Tubulação'],
-            ['cable', 'Fiação'],
-            ['cableTray', 'Eletrocalha'],
-            ['rail', 'Trilhos'],
-            ['fence', 'Cerca de curral'],
-            ['belt', 'Esteira transportadora'],
-            ['rollerBelt', 'Transportador de roletes'],
-            ['coveredBelt', 'Esteira coberta'],
-            ['talus', 'Talude'],
-            ['cliff', 'Penhasco'],
-            ['canyon', 'Cânion'],
-            ['ledge', 'Borda de desnível'],
-            ['channel', 'Canaleta com tampas'],
-            ['gratedChannel', 'Canaleta gradeada'],
-          ]}
+          options={traceChoices}
         />
       )}
       <label>
@@ -47,9 +27,9 @@ export function TraceControls({ value, onChange, showType = true, colony = false
         />
         Arredondar curvas
       </label>
-      {value.traceType === 'bootTrail' && (
+      {['bootTrail', 'alienTrail'].includes(value.traceType) && (
         <label>Distância entre passos (m)
-          <NumberField min=".25" max="10" step=".05" value={value.repeatSpacing || .65}
+          <NumberField min=".25" max="10" step=".05" value={value.repeatSpacing || (value.traceType === 'alienTrail' ? .9 : .65)}
             onChange={e => onChange('repeatSpacing', Number(e.target.value))} />
         </label>
       )}
@@ -144,9 +124,9 @@ export function TraceControls({ value, onChange, showType = true, colony = false
           </p>
         )}
       </HelpHint>
-      {['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(value.traceType) && (
+      {['guardRail', 'fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(value.traceType) && (
         <label>
-          {value.traceType === 'fence'
+          {['guardRail','fence'].includes(value.traceType)
             ? 'Espaçamento dos postes (m)'
             : 'Espaçamento dos módulos (m)'}
           <NumberField
@@ -155,7 +135,7 @@ export function TraceControls({ value, onChange, showType = true, colony = false
             step=".25"
             value={
               value.repeatSpacing ||
-              { fence: 0.96, belt: 0.3, rollerBelt: 0.25, coveredBelt: 1 }[value.traceType]
+              { guardRail: 1, fence: 0.96, belt: 0.3, rollerBelt: 0.25, coveredBelt: 1 }[value.traceType]
             }
             onChange={(e) => onChange('repeatSpacing', Number(e.target.value))}
           />

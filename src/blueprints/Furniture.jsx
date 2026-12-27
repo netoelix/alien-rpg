@@ -298,20 +298,16 @@ export function Furniture({ type, floor, w = furniture[type]?.w, h = furniture[t
         </>
       )}
       {type === 'securityLocker' && (
-        <>
-          <rect x={edge / 2} y={edge / 2} width={w - edge} height={h - edge} />
-          <path
-            d={`M0 ${inset}H${w} M${w / 3} ${inset}V${h - edge} M${(w * 2) / 3} ${inset}V${h - edge}`}
-            fill="none"
-          />
-          {[1 / 6, 1 / 2, 5 / 6].map((x) => (
-            <path
-              key={x}
-              d={`M${w * x - inset / 2} ${h - inset}H${w * x + inset / 2}`}
-              fill="none"
-            />
+        <g>
+          <rect x={edge/2} y={edge/2} width={w-edge} height={h-edge} />
+          <path d={`M0 ${inset}H${w} M${w/3} ${inset}V${h-edge} M${w*2/3} ${inset}V${h-edge}`} fill="none" />
+          {[1/6,1/2,5/6].map(x => (
+            <g key={x} transform={`translate(${w*x} 0)`}>
+              {[.32,.46].map(y => <path key={y} d={`M${-w*.08} ${h*y}h${w*.16}`} strokeWidth={edge*.7} />)}
+              <rect x={-w*.045} y={h*.64} width={w*.09} height={h*.19} rx={edge/2} />
+            </g>
           ))}
-        </>
+        </g>
       )}
       {type === 'cargoContainer' && (
         <>
@@ -552,6 +548,9 @@ export function Furniture({ type, floor, w = furniture[type]?.w, h = furniture[t
           {[inset, w - inset].map((x) => (
             <path key={x} d={`M${x} 0V${h}`} fill="none" />
           ))}
+          {[.38,.62].map(y => (
+            <path key={y} d={`M${inset} ${h*y}H${w-inset}`} strokeWidth={edge*.65} />
+          ))}
         </>
       )}
       {type === 'crewBed' && (
@@ -565,22 +564,21 @@ export function Furniture({ type, floor, w = furniture[type]?.w, h = furniture[t
         </>
       )}
       {type === 'wallLocker' && (
-        <>
-          <rect x={edge / 2} y={edge / 2} width={w - edge} height={h - edge} />
-          <path
-            d={`M0 ${inset}H${w} M${w / 2} ${inset}V${h} M${w * 0.2} ${h - inset}H${w * 0.3} M${w * 0.7} ${h - inset}H${w * 0.8}`}
-            fill="none"
-          />
-        </>
+        <g>
+          <rect x={edge/2} y={edge/2} width={w-edge} height={h-edge} />
+          <path d={`M0 ${inset}H${w} M${w/2} ${inset}V${h}
+            M${w*.4} ${h*.48}v${h*.28} M${w*.6} ${h*.48}v${h*.28}`}
+            strokeLinecap="round" fill="none" />
+        </g>
       )}
       {type === 'crewBench' && (
-        <>
-          <rect x={edge / 2} y={edge / 2} width={w - edge} height={h - edge} rx={inset} />
-          <path
-            d={`M${inset} ${inset}H${w - inset} M${w / 3} ${inset}V${h - inset} M${(2 * w) / 3} ${inset}V${h - inset}`}
-            fill="none"
-          />
-        </>
+        <g>
+          <rect x={edge/2} y={edge/2} width={w-edge} height={h*.22} rx={edge} />
+          {[0,1,2].map(i => (
+            <rect key={i} x={i*w/3+edge} y={h*.29} width={w/3-2*edge}
+              height={h*.71-edge} rx={Math.min(w/14,h*.18)} />
+          ))}
+        </g>
       )}
       {type === 'diningTable' && (
         <>
@@ -619,6 +617,8 @@ export function Furniture({ type, floor, w = furniture[type]?.w, h = furniture[t
             d={`M${w * 0.62} ${inset}H${w - inset} M${w * 0.62} ${h * 0.5}H${w - inset} M${w * 0.62} ${h - inset}H${w - inset}`}
             fill="none"
           />
+          <path d={`M${inset+w*.21} ${h*.31}v${h*.38} M${inset+w*.21-h*.19} ${h*.5}h${h*.38}`}
+            strokeWidth={Math.min(w*.06,h*.12)} fill="none" />
         </>
       )}
       {type === 'commandBench' && (

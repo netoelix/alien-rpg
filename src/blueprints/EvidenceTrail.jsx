@@ -1,35 +1,17 @@
+import { coords } from './plan-shapes.js';
 import React from 'react';
 
-// Carry distance across segment boundaries so a bend never restarts the stride.
-function samples(points, pitch) {
-  const lengths = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
-  const total = lengths.reduce((sum, n) => sum + n, 0);
-  const count = Math.max(1, Math.min(600, Math.round(total / pitch)));
-  let i = 0,
-    start = 0;
-  return Array.from({ length: count }, (_, j) => {
-    const t = (j + 0.5) / count,
-      distance = t * total;
-    while (i < lengths.length - 1 && distance > start + lengths[i]) start += lengths[i++];
-    const a = points[i],
-      b = points[i + 1],
-      angle = Math.atan2(b.y - a.y, b.x - a.x);
-    return {
-      t,
-      x: a.x + Math.cos(angle) * (distance - start),
-      y: a.y + Math.sin(angle) * (distance - start),
-      angle: (angle * 180) / Math.PI,
-    };
-  });
-}
-
+import { samples } from './path-samples.js';
+import { alienPrint } from './trail-symbol.js';
 export function EvidenceTrail({ element, points, ink }) {
   if (points.length < 2) return null;
   const w = element.width,
-    boots = element.traceType === 'bootTrail';
-  const marks = samples(points, boots ? element.repeatSpacing || 0.65 : 0.19);
-  const line = points.map((p) => p.x + ',' + p.y).join(' ');
-  const color = boots ? ink || 'currentColor' : '#ed655d';
+    alien = element.traceType === 'alienTrail',
+    footprints = alien || element.traceType === 'bootTrail';
+  const marks = samples(points, footprints ? element.repeatSpacing || (alien ? 0.9 : 0.65) : 0.19);
+  if (!marks.length) return null;
+  const line = coords(points);
+  const color = footprints ? ink || 'currentColor' : '#ed655d';
   return (
     <g stroke="none" fill={color} data-trail={element.traceType}>
       <polyline
@@ -39,7 +21,7 @@ export function EvidenceTrail({ element, points, ink }) {
         strokeWidth={Math.max(0.55, w)}
         pointerEvents="stroke"
       />
-      {!boots && (
+      {!footprints && (
         <>
           <g
             transform={`translate(${points[0].x} ${points[0].y}) rotate(${marks[0].angle}) scale(${w})`}
@@ -67,7 +49,9 @@ export function EvidenceTrail({ element, points, ink }) {
         const side = i % 2 ? 1 : -1;
         return (
           <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
-            {boots ? (
+            {alien ? (
+              <path d={alienPrint} transform={`translate(0 ${side*w*.21}) rotate(${90+side*9}) scale(${w/55})`} />
+            ) : footprints ? (
               <g transform={`scale(${w * 2} ${side * w * 2}) translate(0 .105) rotate(7)`}>
                 <path d="M-.15 -.046 Q-.18 0 -.15 .046 H-.078 V-.046Z M-.052 -.04 L.08 -.066 Q.19 -.056 .14 .044 Q.115 .079 -.052 .044Z" />
                 <path
@@ -90,3 +74,4 @@ export function EvidenceTrail({ element, points, ink }) {
     </g>
   );
 }
+

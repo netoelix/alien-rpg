@@ -1,3 +1,4 @@
+import { interpolatePoint } from './segment-geometry.js';
 import { rotatePoint } from './orientation.js';
 // Only horizontal entrances cut relief. Shafts and decorative gates do not.
 const apertures = {
@@ -50,9 +51,8 @@ export function cutReliefLines(lines, cutouts) {
             : [...(lo > s ? [[s, lo]] : []), ...(hi < t ? [[hi, t]] : [])],
         );
       }
-      const at = (t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      const at = (t) => interpolatePoint(a, b, t);
       for (const [s, t] of spans) if (t - s > 1e-8) result.push([at(s), at(t)]);
     }
   return result;
 }
-

@@ -3,6 +3,7 @@ import { legacyAssets } from './legacy-assets.js';
 import { vehicleAssets } from './vehicle-assets.js';
 import { colonyAssets } from './colony-assets.js';
 export const assetCategories = [
+  { id: 'public-services', name: 'Serviços públicos', items: [] },
   { id: 'horror', name: 'Horror', items: [] },
   { id: 'investigation', name: 'Investigação', items: [] },
   { id: 'damage', name: 'Avarias', items: [] },

@@ -1,8 +1,7 @@
 import { line, rect, circle, body } from './plan-shapes.js';
-import { building, fine, heavy, plate, grille, place } from './colony-architecture.js';
+import { building, fine, heavy, plate, grille, place, residentialBuilding as structure } from './colony-architecture.js';
 
 const accessory = (name, w, h, shapes) => building(name, w, h, 'settlement-services', shapes);
-const structure = (name, w, h, shapes) => building(name, w, h, 'settlement-living', shapes);
 // Separate roof fixtures: use ordinary object rotation, scale and layer controls.
 export const colonyOptionalRoofs = {
   colonyRoofSkylight: accessory('Claraboia de cobertura · retangular', 4, 2, [
@@ -158,4 +157,3 @@ export const colonyDistinctBuildings = {
     heavy('M32 94H68V100H32Z'),
   ]),
 };
-

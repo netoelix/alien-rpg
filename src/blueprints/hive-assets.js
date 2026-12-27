@@ -1,10 +1,10 @@
+import { assetFamily } from './asset-factory.js';
+import { place } from './plan-shapes.js';
 import { tornCocoon, boundCrew, deadHugger, ribArch } from './hive-creatures.js';
 import { resinWall, resinPatch, resinClosedEgg, resinOpenEgg } from './hive-resin.js';
 import { line } from './plan-shapes.js';
 
-const infestation = (name, w, h, shapes) => ({ name, w, h, category: 'infestation', shapes });
-const place = (shapes, transform) =>
-  shapes.map((s) => ({ ...s, transform: transform + ' ' + (s.transform || '') }));
+const infestation = assetFamily('infestation');
 
 const closedEgg = resinClosedEgg;
 const openEgg = resinOpenEgg;
@@ -31,4 +31,3 @@ export const hiveAssets = {
   boundCrewCocoon: infestation('Tripulante preso à parede', 1.35, 2.05, boundCrew),
   hiveRibSpan: infestation('Arco de costelas alienígenas', 3.7, 1.15, ribArch),
 };
-
