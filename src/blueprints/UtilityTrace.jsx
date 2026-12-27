@@ -1,5 +1,5 @@
+import { coords } from './plan-shapes.js';
 import { traceGeometry } from './trace-geometry.js';
-const coords = (points) => points.map((p) => p.x + ',' + p.y).join(' ');
 export function UtilityTrace({ element, floor = '#102c24' }) {
   const g = traceGeometry({ ...element, traceType: 'rail' }),
     w = element.width;

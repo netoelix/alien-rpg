@@ -1,3 +1,5 @@
+import { GuardRail } from './GuardRail.jsx';
+import { coords } from './plan-shapes.js';
 import { EvidenceTrail } from './EvidenceTrail.jsx';
 import { UtilityTrace } from './UtilityTrace.jsx';
 import { Relief } from './Relief.jsx';
@@ -9,7 +11,6 @@ import { RailTrack } from './RailTrack.jsx';
 import { traceGeometry } from './trace-geometry.js';
 import { IndustrialTrace } from './IndustrialTrace.jsx';
 import { fenceGeometry } from './fence-geometry.js';
-const coords = (points) => points.map((p) => p.x + ',' + p.y).join(' ');
 export function Trace({ element, floor, ink, cutouts, fences }) {
   if (['fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(element.traceType))
     return (
@@ -26,7 +27,8 @@ export function Trace({ element, floor, ink, cutouts, fences }) {
   const g = traceGeometry(element),
     rail = element.traceType === 'rail',
     channel = ['channel', 'gratedChannel'].includes(element.traceType);
-  if (['bootTrail', 'bloodDrag'].includes(element.traceType))
+  if (element.traceType === 'guardRail') return <GuardRail element={element} points={g.center} floor={floor} />;
+  if (['bootTrail', 'alienTrail', 'bloodDrag'].includes(element.traceType))
     return <EvidenceTrail element={element} points={g.center} ink={ink} />;
   if (['hazardLine', 'walkwayLine'].includes(element.traceType))
     return <SignageTrace element={element} geometry={g} />;

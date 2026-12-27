@@ -1222,3 +1222,38 @@
   font-size: 11px;
   padding: 0 10px;
 }
+
+.blueprint-size-family {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid #78ebae44;
+  padding-top: 8px;
+}
+.blueprint-size-family > strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: .85em;
+}
+.blueprint-size-family > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 60px), 1fr));
+  gap: 4px;
+}
+/* Keep four sizes in balanced rows when only three columns fit. */
+@container (min-width: 188px) and (max-width: 251.99px) {
+  .blueprint-size-family > div:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.blueprint-layout aside .blueprint-assets .blueprint-size-family button {
+  padding: 6px 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.blueprint-layout aside .blueprint-assets .blueprint-size-family button > svg {
+  flex: 0 0 42px;
+  width: 90%;
+  height: 42px;
+}

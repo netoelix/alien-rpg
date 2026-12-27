@@ -1,5 +1,5 @@
 import { line, rect, circle } from './plan-shapes.js';
-import { building, fine, heavy, pipe, plate } from './colony-architecture.js';
+import { canopy, building, fine, heavy, pipe, plate, residentialBuilding as civic } from './colony-architecture.js';
 // Orthographic roofs: the curved lines are roof seams, never perspective walls.
 const shell = (x, y, w, h, bevel = 4) => [
   heavy(
@@ -18,12 +18,8 @@ const vault = (x, y, w, h, bays = 5) => [
   }),
   ...plate(x + w / 2 - 3, y + 4, 6, 7),
 ];
-const canopy = (x, y, w, h = 8) => [
-  ...plate(x, y, w, h),
-  fine(`M${x + 3} ${y + 2}v${h - 4}M${x + w - 3} ${y + 2}v${h - 4}`),
-];
+
 const steps = (x, y, w) => [rect(x, y, w, 6), line(`M${x} ${y + 2}h${w}M${x} ${y + 4}h${w}`)];
-const civic = (name, w, h, shapes) => building(name, w, h, 'settlement-living', shapes);
 export const colonyNeighborhood = {
   colonyArchedTrailer: civic('Moradia operária · módulo arqueado', 12, 8, [
     ...[18, 72].flatMap((x) => [rect(x, 10, 9, 80, 1), fine(`M${x + 2} 12v76`)]),
@@ -175,4 +171,3 @@ export const colonyNeighborhood = {
     ...pipe('M91 30H97V61H92'),
   ]),
 };
-

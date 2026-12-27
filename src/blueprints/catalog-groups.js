@@ -22,7 +22,7 @@ export const catalogGroups = [
   {
     id: 'commerce',
     name: 'Comércio e serviços',
-    categories: ['market', 'galley', 'sanitary', 'transit'],
+    categories: ['market', 'galley', 'sanitary', 'transit', 'public-services'],
   },
   {
     id: 'technical',

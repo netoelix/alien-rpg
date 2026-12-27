@@ -1,3 +1,6 @@
+import { groupVariants, sizeLabel } from './asset-variants.js';
+import { furniture } from './furniture.js';
+import { Furniture } from './Furniture.jsx';
 import { useState } from 'react';
 import { assetCategories } from './asset-categories.js';
 import { catalogGroups } from './catalog-groups.js';
@@ -17,6 +20,27 @@ export function AssetCatalog({ items, search, selected, onSelect }) {
     const open = event.currentTarget.open;
     setExpanded((old) => (open ? [...new Set([...old, id])] : old.filter((k) => k !== id)));
   };
+  const itemButton = (id, compact = false) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={selected === id}
+      aria-label={compact ? matches.get(id) + " · " + sizeLabel(id) : matches.get(id)}
+      title={matches.get(id)}
+      onClick={() => onSelect(id)}
+    >
+      <svg
+        viewBox={compact ? `0 0 ${furniture[id].w} ${furniture[id].h}` : "0 0 100 100"}
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+      >
+        {compact ? <Furniture type={id} /> : <AssetSymbol type={id} />}
+      </svg>
+      {compact ? sizeLabel(id) : matches.get(id)}
+    </button>
+  );
   const category = (c) => {
     const visible = c.items.filter((id) => matches.has(id));
     if (!visible.length) return null;
@@ -31,20 +55,16 @@ export function AssetCatalog({ items, search, selected, onSelect }) {
           {c.name} <span className="muted">({visible.length})</span>
         </summary>
         <div className="blueprint-assets">
-          {visible.map((id) => (
-            <button key={id} aria-pressed={selected === id} onClick={() => onSelect(id)}>
-              <svg
-                viewBox="0 0 100 100"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-              >
-                <AssetSymbol type={id} />
-              </svg>
-              {matches.get(id)}
-            </button>
-          ))}
+          {groupVariants(visible).map(({ name, ids }) =>
+            name ? (
+              <div key={name} className="blueprint-size-family" role="group" aria-label={name}>
+                <strong>{name}</strong>
+                <div>{ids.map((id) => itemButton(id, true))}</div>
+              </div>
+            ) : (
+              itemButton(ids[0])
+            ),
+          )}
         </div>
       </details>
     );

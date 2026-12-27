@@ -1,3 +1,5 @@
+import { validWallLining } from './wall-linings.js';
+import { isTraceType } from './path-tools.js';
 import { barricades } from './barricades.js';
 import { layerFor } from './element-layer.js';
 export { layerFor } from './element-layer.js';
@@ -933,7 +935,7 @@ function normalizeProjectData(raw) {
     }
     if (layerFor(e.kind) === 'structure' && e.joinWalls === true) base.joinWalls = true;
     if (e.wallLining !== undefined) {
-      if (!['room','polygon','ellipse','corridor'].includes(e.kind) || !['none','technical','panels','padded','ducts','servers'].includes(e.wallLining)) throw new Error('Revestimento de parede inválido.');
+      if (!validWallLining(e.kind, e.wallLining)) throw new Error('Revestimento de parede inválido.');
       base.wallLining=e.wallLining;
     }
     if (e.floorFinish !== undefined) {
@@ -1042,37 +1044,14 @@ function normalizeProjectData(raw) {
         base.ports = normalizeVentPorts(e.ports, points);
       if (e.kind === 'trace') {
         if (
-          ![
-            'pipe',
-            'cable',
-            'cableTray',
-            'rail',
-            'ledge',
-            'talus',
-            'cliff',
-            'canyon',
-            'channel',
-            'gratedChannel',
-            'river',
-            'hazardLine',
-            'walkwayLine',
-            'bootTrail',
-            'bloodDrag',
-            'path',
-            'sidewalk',
-            'road',
-            'fence',
-            'belt',
-            'rollerBelt',
-            'coveredBelt',
-          ].includes(e.traceType) ||
+          !isTraceType(e.traceType) ||
           (e.rounded !== undefined && typeof e.rounded !== 'boolean') ||
           (e.side !== undefined && ![1, -1].includes(e.side))
         )
           throw new Error('Traçado decorativo inválido.');
         base.traceType = e.traceType;
         if (
-          ['bootTrail', 'fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(e.traceType) &&
+          ['bootTrail', 'alienTrail', 'guardRail', 'fence', 'belt', 'rollerBelt', 'coveredBelt'].includes(e.traceType) &&
           e.repeatSpacing !== undefined
         )
           base.repeatSpacing = number(e.repeatSpacing, 0.25, 10);

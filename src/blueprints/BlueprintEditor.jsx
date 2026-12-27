@@ -1,3 +1,5 @@
+import { supportsWallLining, wallLinings } from './wall-linings.js';
+import { variantSearch } from './asset-variants.js';
 import { AlignmentControls } from './AlignmentControls.jsx';
 import { revealVentLayer } from './element-layer.js';
 import { ShipModulePanel, ShipPlacementPreview, ShipPortsOverlay } from './ShipModulePanel.jsx';
@@ -91,7 +93,7 @@ import {
 import { downloadBlob, exportDrawing, projectFilename } from './export.js';
 import { FoundryExport } from './foundry/FoundryExport.jsx';
 import './blueprints.css';
-const storageKey = 'alien-blueprint-recovery-v1';
+import { RecoveryPicker, useRecovery } from './RecoveryPicker.jsx';
 const normalizeSearch = (text) =>
   text
     .normalize('NFD')
@@ -201,12 +203,12 @@ export default function BlueprintEditor() {
   const tool = navalPanel ? 'select' : activeTool;
   const panelTitle = navalPanel ? 'Módulos pré-fabricados' : toolNames[tool];
   const matchingAssets = useMemo(() => {
-    const query = normalizeSearch(assetSearch);
+    const matchesAsset = variantSearch(assetSearch, normalizeSearch);
     return Object.entries(assetNames).filter(
       ([id, name]) =>
         !Object.hasOwn(legacyAssets, id) &&
         assetInMode({ mode }, id) &&
-        normalizeSearch(name).includes(query),
+        matchesAsset(id, name),
     );
   }, [assetSearch, mode]);
   const [lineWidth, setLineWidth] = useState(2),
@@ -222,9 +224,8 @@ export default function BlueprintEditor() {
   const [message, setMessage] = useState(
     'Crie uma planta ou abra um projeto salvo no seu computador.',
   );
-  const [autosave, setAutosave] = useState(false),
-    [recovery, setRecovery] = useState(false),
-    [dirty, setDirty] = useState(sessionDirty);
+  const recovery = useRecovery(project, setMessage);
+  const [dirty, setDirty] = useState(sessionDirty);
   const [format, setFormat] = useState('png'),
     [transparent, setTransparent] = useState(false),
     [pixels, setPixels] = useState(2048),
@@ -236,28 +237,7 @@ export default function BlueprintEditor() {
   }, [project, dirty]);
   const svgRef = useRef(null),
     fileRef = useRef(null);
-  useEffect(() => {
-    try {
-      setRecovery(Boolean(localStorage.getItem(storageKey)));
-    } catch {
-      setMessage('Armazenamento local indisponível. Use Salvar projeto.');
-    }
-  }, []);
-  useEffect(() => {
-    if (!autosave) return;
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(project));
-        setRecovery(true);
-      } catch {
-        setMessage(
-          'Não foi possível guardar a recuperação local. Baixe o projeto para preservar seu trabalho.',
-        );
-        setAutosave(false);
-      }
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [project, autosave]);
+
   useEffect(() => {
     const warn = (e) => {
       if (dirty) {
@@ -290,6 +270,7 @@ export default function BlueprintEditor() {
     }
   }
   function replace(next) {
+    recovery.beginDocument();
     setReferenceFloors([]);
     setConnectionPlacement(null);
     setModulePlacement(null);
@@ -871,8 +852,9 @@ export default function BlueprintEditor() {
     if (next === 'corridor' && tool !== 'corridor') setLineWidth(pathPreset('corridor').width);
     if (isColony(project) && next === 'corridor') {
       next = 'trace';
-      setTraceStyle(pathPreset('path').style);
-      setLineWidth(3);
+      const preset = pathPreset('path');
+      setTraceStyle(preset.style);
+      setLineWidth(preset.width);
     }
     if (isColony(project) && areaTools.includes(next) && areaPurpose === 'room')
       setAreaPurpose('floor');
@@ -1154,49 +1136,15 @@ export default function BlueprintEditor() {
           </label>
         </EditorPopup>
         <EditorPopup title="Recuperação neste dispositivo">
-          <label>
-            <input
-              type="checkbox"
-              checked={autosave}
-              onChange={(e) => setAutosave(e.target.checked)}
-            />
-            Guardar automaticamente neste navegador
-          </label>
-          <HelpHint>
-            Opcional. Não sincroniza entre dispositivos. Baixe o projeto para guardar uma cópia
-            duradoura.
-          </HelpHint>
-          <button
-            disabled={!recovery}
-            onClick={() => {
-              if (dirty && !window.confirm('Substituir a planta atual pela recuperação local?'))
-                return;
-              try {
-                replace(parseProject(localStorage.getItem(storageKey) || ''));
-                setMessage('Cópia local recuperada.');
-              } catch (error) {
-                setMessage(error.message);
-              }
-            }}
-          >
-            RECUPERAR CÓPIA LOCAL
-          </button>
-          <button
-            disabled={!recovery}
-            onClick={() => {
-              if (window.confirm('Apagar somente a cópia de recuperação deste navegador?')) {
-                try {
-                  localStorage.removeItem(storageKey);
-                  setAutosave(false);
-                  setRecovery(false);
-                } catch {
-                  setMessage('Não foi possível limpar o armazenamento local.');
-                }
-              }
-            }}
-          >
-            APAGAR CÓPIA LOCAL
-          </button>
+          <RecoveryPicker recovery={recovery} onRestore={() => {
+            if (dirty && !window.confirm('Substituir a planta atual pela recuperação local?')) return;
+            try {
+              replace(recovery.load());
+              setMessage('Cópia local recuperada.');
+            } catch (error) {
+              setMessage(error.message);
+            }
+          }} />
         </EditorPopup>
         <EditorPopup title="Exportar">
           <HelpHint>
@@ -1455,23 +1403,7 @@ export default function BlueprintEditor() {
               colony={isColony(project)}
               showType={false}
               value={traceStyle}
-              onChange={(key, value) => {
-                setTraceStyle({ ...traceStyle, [key]: value });
-                if (key === 'traceType' && ['channel', 'gratedChannel'].includes(value))
-                  setLineWidth(0.4);
-                if (key === 'traceType' && ['path', 'sidewalk', 'road'].includes(value)) {
-                  setLineWidth(value === 'road' ? 6 : value === 'sidewalk' ? 2 : 1.5);
-                  setTraceStyle({ traceType: value, rounded: true, side: 1 });
-                }
-                if (key === 'traceType' && ['hazardLine', 'walkwayLine'].includes(value)) {
-                  setLineWidth(value === 'hazardLine' ? 0.3 : 1.2);
-                  setTraceStyle({ traceType: value, rounded: true, side: 1 });
-                }
-                if (key === 'traceType' && value === 'river') {
-                  setLineWidth(3);
-                  setTraceStyle({ ...traceStyle, traceType: value, rounded: true });
-                }
-              }}
+              onChange={(key, value) => setTraceStyle({ ...traceStyle, [key]: value })}
             />
           )}
           {['corridor', 'vent', 'polygon', 'trace', 'floorRegion'].includes(tool) && (
@@ -2695,15 +2627,17 @@ export default function BlueprintEditor() {
                       onChange={(value) => property('floorFinish', value)}
                     />
                   )}
-                  {['room','polygon','ellipse','corridor'].includes(selectedElement.kind) && <label>
+                  {supportsWallLining(selectedElement.kind) && <label>
                     Revestimento das paredes
                     <select value={selectedElement.wallLining || 'none'} onChange={e=>property('wallLining',e.target.value)}>
-                      <option value="none">Sem revestimento</option>
-                      <option value="technical">Tubulações e reforços</option>
-                      <option value="servers">Servidores integrados</option>
-                      <option value="ducts">Dutos integrados</option>
-                      <option value="panels">Painéis de manutenção</option>
-                      <option value="padded">Estofamento segmentado</option>
+                      {Object.entries(wallLinings).filter(([, p]) => !p.rails).map(([id, p]) =>
+                        <option key={id} value={id}>{p.name}</option>
+                      )}
+                      <optgroup label="Estações">
+                        {Object.entries(wallLinings).filter(([, p]) => p.rails).map(([id, p]) =>
+                          <option key={id} value={id}>{p.name}</option>
+                        )}
+                      </optgroup>
                     </select>
                   </label>}
                   {selectedElement.kind === 'trace' && (

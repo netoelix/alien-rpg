@@ -1,5 +1,6 @@
+import { assetFamily } from './asset-factory.js';
 import { rect as r, line as l, body as b, circle as c } from './plan-shapes.js';
-const machine = (name, w, h, shapes) => ({ name, w, h, category: 'workshop', shapes });
+const machine = assetFamily('workshop');
 export const outpostMachinery = {
   bandSaw: machine('Serra de fita horizontal', 1.85, 0.95, [
     r(6, 31, 88, 55, 4),

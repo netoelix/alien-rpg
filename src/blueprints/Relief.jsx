@@ -1,6 +1,6 @@
+import { coords } from './plan-shapes.js';
 import { reliefGeometry } from './relief.js';
 import { cutReliefLines } from './mine-cutouts.js';
-const coords = (points) => points.map((p) => p.x + ',' + p.y).join(' ');
 export function Relief({ element, cutouts = [] }) {
   const g = reliefGeometry(element);
   return (
@@ -24,4 +24,3 @@ export function Relief({ element, cutouts = [] }) {
     </g>
   );
 }
-

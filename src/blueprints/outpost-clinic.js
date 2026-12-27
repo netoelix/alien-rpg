@@ -1,6 +1,7 @@
+import { assetFamily } from './asset-factory.js';
 import { rect as r, line as l, body as b, circle as c } from './plan-shapes.js';
-const med = (name, w, h, shapes) => ({ name, w, h, category: 'medical', shapes });
-const lab = (name, w, h, shapes) => ({ name, w, h, category: 'laboratory', shapes });
+const med = assetFamily('medical');
+const lab = assetFamily('laboratory');
 export const outpostClinic = {
   dentalChair: med('Cadeira odontológica articulada', 1.65, 1.85, [
     r(18, 20, 45, 63, 12),

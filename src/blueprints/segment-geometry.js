@@ -13,3 +13,7 @@ export function projectPointToSegment(point, a, b) {
     distance: Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy),
   };
 }
+
+export const interpolatePoint = (a, b, t) => ({
+  x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t,
+});

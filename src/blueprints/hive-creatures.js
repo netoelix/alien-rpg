@@ -1,8 +1,7 @@
+import { place } from './plan-shapes.js';
 import { body, line } from './plan-shapes.js';
 import { resinWall, resinPatch } from './hive-resin.js';
 const fine = (d) => ({ ...line(d), strokeWidth: 0.75 });
-const place = (shapes, transform) =>
-  shapes.map((s) => ({ ...s, transform: transform + ' ' + (s.transform || '') }));
 const membrane = (d) => ({ ...body(d), fillRule: 'evenodd' });
 const dark = (d) => ({ ...body(d), fill: '#020a07' });
 const cocoonBase = [
@@ -76,4 +75,3 @@ export const ribArch = [
   ...place(rib, 'translate(0 29)'),
   fine('M12 35Q10 46 13 58M88 35Q90 46 87 58M8 64l7 2M85 64l7-2'),
 ];
-

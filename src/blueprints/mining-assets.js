@@ -1,15 +1,5 @@
+import { filledRect as R, filledCircle as C, path as P } from './plan-shapes.js';
 // Physical top views; open machinery leaves gaps, solid housings mask objects below.
-const R = (x, y, width, height, rx = 0, fill) => ({
-  tag: 'rect',
-  x,
-  y,
-  width,
-  height,
-  rx,
-  ...(fill ? { fill } : {}),
-});
-const C = (cx, cy, r, fill) => ({ tag: 'circle', cx, cy, r, ...(fill ? { fill } : {}) });
-const P = (d, fill = 'none') => ({ tag: 'path', d, fill });
 const add = (name, w, h, shapes) => ({
   name,
   w,

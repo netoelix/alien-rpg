@@ -1,10 +1,10 @@
+import { interpolatePoint as mix } from './segment-geometry.js';
 export function traceGeometry(element) {
   const raw = element.points.filter(
     (p, i, a) => !i || Math.hypot(p.x - a[i - 1].x, p.y - a[i - 1].y) > 0.0001,
   );
   if (raw.length < 2) return { left: [], right: [], center: raw, marks: [] };
-  const points = [raw[0]],
-    mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const points = [raw[0]];
   for (let i = 1; i < raw.length - 1; i++) {
     const a = raw[i - 1],
       b = raw[i],
@@ -97,4 +97,3 @@ export function traceGeometry(element) {
     marks,
   };
 }
-

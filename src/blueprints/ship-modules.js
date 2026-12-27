@@ -5,6 +5,9 @@ import { moduleBounds, placeModuleGrid } from './modules.js';
 import { selectionBounds } from './selection.js';
 
 // Native geometry: no bitmap or bespoke rendering needed for saved projects.
+const sizedAsset = (add) => (asset, x, y, w, h) =>
+  add({ kind: 'asset', asset, x, y, w, h, rotation: 0 });
+
 function template(key, name, points, ports, fill) {
   const root = { id: key, kind: 'polygon', name, shipModule: key, shipOwner: key,
     wallLining: ['corridor','junction','elbow','crossroads','servicePassage','cargoPassage'].includes(key)?'technical':['corporateArchive','recorderRoom','evacHub','evaLock','laundry','gym','galley','vestibule','transfer','emergency','observation','isolation','triage','morgue','autopsy','bioContainment','bridge','medical','sanitary','laboratory','security','custodyPost','holdingCell','interrogation','decon'].includes(key)?'panels':['lifeboat','mess','mess12','quarters','quarters5','cabin','captainCabin','lounge'].includes(key)?'padded':['cryo','cryo12','lifeSupport'].includes(key)?'ducts':['ai','communications'].includes(key)?'servers':['eva13','rescueStore','eva','escape','engineering','workshop','cargo','cargoLift'].includes(key)?'technical':'none',
@@ -46,7 +49,7 @@ function vehicleBay(key, name, width, gates, fit) {
         const t = segment===3 ? 5/14 : segment===1 ? 9/14 : .5;
         add({kind:'door',wallId:key,segment,t,width:5,openingType:'airlock',shipPort});
       }
-      const mark=(asset,x,y,w,h)=>add({kind:'asset',asset,x,y,w,h,rotation:0});
+      const mark = sizedAsset(add);
       fit(a,add,mark);
     });
   bay.elements[0].wallLining='technical';
@@ -213,7 +216,7 @@ const rescueModules = [
 
 export const shipTemplates=[
   template('bridge','Ponte integrada · 10 postos',[[1,0],[9,0],[10,1],[10,8],[9,9],[1,9],[0,8],[0,1]],[[4,'Acesso de popa']],(a,add)=>{
-    const fitted=(asset,x,y,w,h)=>add({kind:'asset',asset,x,y,w,h,rotation:0});
+    const fitted = sizedAsset(add);
     // Transverse fixed desks: access behind each station, longitudinal aisles clear.
     fitted('shipSpine',4.85,1.7,.3,3.5);
     for(const y of [1.7,4]) {
@@ -232,7 +235,7 @@ export const shipTemplates=[
   }),
   template('corridor','Corredor técnico · paredes integradas',[[0,0],[3,0],[3,6],[0,6]],[[0,'Proa'],[2,'Popa']]),
   template('mess','Refeitório integrado · 8 lugares',[[.8,0],[7.2,0],[8,.8],[8,7.2],[7.2,8],[.8,8],[0,7.2],[0,.8]],[[2,'Boreste'],[6,'Bombordo']],(a,add)=>{
-    const fitted=(asset,x,y,w,h)=>add({kind:'asset',asset,x,y,w,h,rotation:0});
+    const fitted = sizedAsset(add);
     // Continuous galley frontage; a single fixed table with eight inward-facing seats.
     a('galleySink',1,.55);a('galleyHob',2.2,.55);
     fitted('lowCabinet',2.8,.55,2.4,.65);fitted('lowCabinet',5.2,.55,1.8,.65);

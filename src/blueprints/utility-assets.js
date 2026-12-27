@@ -1,7 +1,7 @@
-const rect = (x, y, width, height, rx = 1) => ({ tag: 'rect', x, y, width, height, rx });
-const path = (d) => ({ tag: 'path', d, fill: 'none' });
-const circle = (cx, cy, r) => ({ tag: 'circle', cx, cy, r });
-const asset = (name, w, h, shapes) => ({ name, w, h, category: 'exterior', shapes });
+import { assetFamily } from './asset-factory.js';
+import { rect as planRect, line as path, circle } from './plan-shapes.js';
+const rect = (x, y, w, h, rx = 1) => planRect(x, y, w, h, rx);
+const asset = assetFamily('exterior');
 export const utilityAssets = {
   distributionPole: asset('Poste elétrico · cruzetas e luminária', 2.4, 2.6, [
     circle(50, 50, 10),

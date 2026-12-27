@@ -1,7 +1,8 @@
+import { assetFamily } from './asset-factory.js';
 import { rect, line, body, circle } from './plan-shapes.js';
 
-const lab = (name, w, h, shapes) => ({ name, w, h, category: 'laboratory', shapes });
-const security = (name, w, h, shapes) => ({ name, w, h, category: 'security', shapes });
+const lab = assetFamily('laboratory');
+const security = assetFamily('security');
 const display = (x, y, angle) =>
   [
     rect(x, y, 23, 29, 3),

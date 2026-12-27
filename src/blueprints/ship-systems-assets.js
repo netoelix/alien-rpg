@@ -1,6 +1,7 @@
+import { assetFamily } from './asset-factory.js';
 import { rect, line, body, circle } from './plan-shapes.js';
-const galley = (name, w, h, shapes) => ({ name, w, h, category: 'galley', shapes });
-const engineering = (name, w, h, shapes) => ({ name, w, h, category: 'engineering', shapes });
+const galley = assetFamily('galley');
+const engineering = assetFamily('engineering');
 
 export const shipSystemsAssets = {
   shipDockClamp: engineering('Garra de acoplamento · trilho telescópico', 1.65, 3.2, [

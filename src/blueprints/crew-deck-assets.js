@@ -1,7 +1,9 @@
+import { assetFamily } from './asset-factory.js';
 import { rect, line, body, circle } from './plan-shapes.js';
 
-const command = (name, w, h, shapes) => ({ name, w, h, category: 'command', shapes });
-const quarters = (name, w, h, shapes) => ({ name, w, h, category: 'quarters', shapes });
+const command = assetFamily('command');
+const publicService = assetFamily('public-services');
+const quarters = assetFamily('quarters');
 
 const pilotControls = (x) => [
   rect(x, 20, 23, 20, 3),
@@ -12,6 +14,57 @@ const pilotControls = (x) => [
 ];
 
 export const crewDeckAssets = {
+  stationWalkway: quarters('Passarela suspensa com guarda-corpos',6,2.4,[
+    rect(0,1,100,98),rect(0,7,100,86),line('M0 13H100M0 87H100'),
+    ...[0,20,40,60,80].flatMap(x=>[rect(x+1,16,18,68,1),line('M'+(x+4)+' 24h12m-12 52h12')]),
+    ...Array.from({length:11},(_,i)=>i*9.8).flatMap(x=>[rect(x,1,2,8),rect(x,91,2,8)]),
+  ]),
+  stationRail: quarters('Guarda-corpo de mezanino',3,.3,[
+    rect(0,26,100,48),...[0,32,64,96].map(x=>rect(x,3,4,94)),
+  ]),
+  stationBeam: quarters('Viga estrutural flangeada',4,.5,[
+    rect(0,4,100,92),rect(2,19,96,62),line('M3 80L15 20L27 80L39 20L51 80L63 20L75 80L87 20L97 80'),
+  ]),
+  stationEscalator: quarters('Escada rolante',5,1.6,[
+    rect(1,1,98,98,6),rect(3,10,94,80,3),rect(10,13,80,74),
+    ...Array.from({length:19},(_,i)=>line('M'+(14+i*4)+' 14V86')),
+    rect(37,31,26,38,4),line('M40 50H60L55 37M60 50L55 63'),
+  ]),
+  stationPhone: publicService('Telefone público',.7,.55,[
+    rect(2,2,96,96,7),rect(44,12,44,22,2),body('M12 12H35V32H28V66H35V87H12Z'),
+    ...[51,66,81].flatMap(x=>[47,61,75].map(y=>circle(x,y,4))),
+  ]),
+  stationGuide: publicService('Mapa de localização e informação',1.6,.7,[
+    body('M2 4H98V76L88 96H12L2 76Z'),rect(9,14,58,60,3),
+    line('M13 44H29V23H48V61H63M28 44V66M48 35H62'),circle(29,44,4),
+    rect(72,14,19,60,3),line('M76 27H87M76 38H87M76 49H83'),
+  ]),
+  stationSOS: publicService('Ponto de emergência SOS',.9,.8,[
+    body('M3 3H97V80L80 97H20L3 80Z'),rect(12,12,76,68,5),
+    body('M42 19H58V36H74V53H58V70H42V53H26V36H42Z'),
+  ]),
+  stationScanner: publicService('Portal detector de embarque',1.6,.65,[
+    rect(2,20,96,60),rect(2,2,16,96,4),rect(82,2,16,96,4),
+    line('M7 18H13M87 18H93M38 65L50 35L62 65'),
+  ]),
+  stationColumn: quarters('Pilar de estação',1.2,1.2,[
+    body('M2 26L26 2H74L98 26V74L74 98H26L2 74Z'),
+    body('M13 31L31 13H69L87 31V69L69 87H31L13 69Z'),
+    circle(50,50,25),circle(50,50,19),line('M9 50H25M75 50H91M50 9V25M50 75V91'),
+  ]),
+  transitGate: quarters('Catraca de embarque',1.6,.48,[
+    rect(1,6,98,88,12),rect(5,15,90,70,9),rect(10,28,16,44,4),
+    line('M38 27L45 50L38 73M48 27L55 50L48 73M58 27L65 50L58 73'),
+    rect(77,28,12,44,4),
+  ]),
+  stationTicketKiosk: quarters('Totem de bilhetes',.95,.76,[
+    body('M2 4H98V72L80 96H20L2 72Z'),rect(12,12,76,34,5),
+    rect(24,55,36,17,3),circle(74,62,6),line('M34 85H66'),
+  ]),
+  transitSeats: quarters('Longarina de embarque',2.8,.72,[
+    rect(1,28,98,14,2),...[2,26,50,74].flatMap(x=>[
+      rect(x,6,22,88,6),rect(x+2,12,18,17,4),rect(x+2,35,18,49,5)]),
+  ]),
   recorderCradle: command('Berço blindado do gravador de voo', 1.5, 1.18, [
     body('M3 18L16 3H84L97 18V82L84 97H16L3 82Z'),
     rect(9, 13, 82, 74, 6), rect(24, 25, 52, 50, 3),

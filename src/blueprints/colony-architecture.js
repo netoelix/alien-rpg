@@ -1,8 +1,8 @@
+
 import { body, line, rect, circle } from './plan-shapes.js';
 export const fine = (d) => ({ ...line(d), strokeWidth: 0.45 });
 export const heavy = (d) => ({ ...body(d), strokeWidth: 1.3 });
-export const place = (shapes, transform) =>
-  shapes.map((s) => ({ ...s, transform: transform + ' ' + (s.transform || '') }));
+export { place } from './plan-shapes.js';
 export const ribs = (x, y, w, h, n) =>
   Array.from({ length: n }, (_, i) => line('M' + (x + (i * w) / (n - 1)) + ' ' + y + 'v' + h));
 export const grille = (x, y, w, h) => [
@@ -28,3 +28,8 @@ export const building = (name, w, h, category, shapes) => ({
   shapes: shapes.flat(Infinity),
 });
 
+export const canopy = (x, y, w, h = 8) => [
+  ...plate(x, y, w, h),
+  fine(`M${x + 3} ${y + 2}v${h - 4}M${x + w - 3} ${y + 2}v${h - 4}`),
+];
+export const residentialBuilding = (name, w, h, shapes) => building(name, w, h, 'settlement-living', shapes);
